@@ -2,6 +2,8 @@
 from django.core.mail import send_mail
 from django.utils import timezone
 from django.conf import settings
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 from datetime import timedelta
 from .models import CustomUser, EmailVerificationCode
 from sites.models import Organization, OrganizationMembership
@@ -138,3 +140,148 @@ class AuthenticationService:
         
         logger.info(f"Email verified for user: {user.email}")
         return True
+
+    @staticmethod
+    def verify_google_token(token):
+        """Verify Google OAuth token and return user info"""
+        try:
+            # Verify the token
+            idinfo = id_token.verify_oauth2_token(
+                token,
+                google_requests.Request(),
+                settings.GOOGLE_OAUTH_CLIENT_ID
+            )
+            
+            # Verify the issuer
+            if idinfo['iss'] not in ['accounts.google.com', 'https://accounts.google.com']:
+                raise ValueError('Wrong issuer.')
+            
+            # Extract user information
+            user_info = {
+                'google_id': idinfo['sub'],
+                'email': idinfo['email'],
+                'full_name': idinfo.get('name', ''),
+                'profile_picture': idinfo.get('picture', ''),
+                'email_verified': idinfo.get('email_verified', False)
+            }
+            
+            return user_info
+            
+        except ValueError as e:
+            logger.error(f"Invalid Google token: {str(e)}")
+            return None
+    
+    @staticmethod
+    def handle_google_oauth_admin(user_info, organization_name):
+        """Handle Google OAuth for admin registration"""
+        try:
+            # Check if user already exists
+            user = CustomUser.objects.filter(email=user_info['email']).first()
+            
+            if user:
+                # Update OAuth info if user exists
+                user.oauth_provider = 'google'
+                user.oauth_id = user_info['google_id']
+                if not user.profile_picture and user_info['profile_picture']:
+                    user.profile_picture = user_info['profile_picture']
+                
+                # Mark as verified if Google email is verified
+                if user_info['email_verified'] and not user.is_verified:
+                    user.is_verified = True
+                
+                user.save()
+                
+                # Check if user already has an organization
+                if hasattr(user, 'owned_organization'):
+                    organization = user.owned_organization
+                else:
+                    # Create organization for existing user
+                    organization = Organization.objects.create(
+                        name=organization_name,
+                        owner=user
+                    )
+                    
+                    OrganizationMembership.objects.create(
+                        organization=organization,
+                        user=user,
+                        role='admin',
+                        invited_by=user
+                    )
+                
+                return user, organization, False  # False = not newly created
+            
+            else:
+                # Create new user
+                user = CustomUser.objects.create_user(
+                    username=user_info['email'],
+                    email=user_info['email'],
+                    full_name=user_info['full_name'],
+                    oauth_provider='google',
+                    oauth_id=user_info['google_id'],
+                    profile_picture=user_info['profile_picture'],
+                    is_verified=user_info['email_verified']  # Trust Google verification
+                )
+                
+                # Create organization
+                organization = Organization.objects.create(
+                    name=organization_name,
+                    owner=user
+                )
+                
+                # Create admin membership
+                OrganizationMembership.objects.create(
+                    organization=organization,
+                    user=user,
+                    role='admin',
+                    invited_by=user
+                )
+                
+                return user, organization, True  # True = newly created
+                
+        except Exception as e:
+            logger.error(f"Error handling Google OAuth admin: {str(e)}")
+            raise e
+    
+    @staticmethod
+    def handle_google_oauth_user(user_info, invitation_token=None):
+        """Handle Google OAuth for regular user registration/login"""
+        try:
+            # Check if user already exists
+            user = CustomUser.objects.filter(email=user_info['email']).first()
+            
+            if user:
+                # Update OAuth info if user exists
+                user.oauth_provider = 'google'
+                user.oauth_id = user_info['google_id']
+                if not user.profile_picture and user_info['profile_picture']:
+                    user.profile_picture = user_info['profile_picture']
+                
+                # Mark as verified if Google email is verified
+                if user_info['email_verified'] and not user.is_verified:
+                    user.is_verified = True
+                
+                user.save()
+                
+                return user, False  # False = not newly created
+            
+            else:
+                # Create new user
+                user = CustomUser.objects.create_user(
+                    username=user_info['email'],
+                    email=user_info['email'],
+                    full_name=user_info['full_name'],
+                    oauth_provider='google',
+                    oauth_id=user_info['google_id'],
+                    profile_picture=user_info['profile_picture'],
+                    is_verified=user_info['email_verified']
+                )
+                
+                # TODO: Handle invitation token if provided
+                # if invitation_token:
+                #     process_invitation_acceptance(user, invitation_token)
+                
+                return user, True  # True = newly created
+                
+        except Exception as e:
+            logger.error(f"Error handling Google OAuth user: {str(e)}")
+            raise e

@@ -5,6 +5,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import login
+from django.conf import settings
 from django.utils import timezone
 from .models import CustomUser
 from .serializers import (
@@ -13,7 +14,9 @@ from .serializers import (
     LoginSerializer,
     EmailVerificationSerializer,
     ResendVerificationSerializer,
-    UserProfileSerializer
+    UserProfileSerializer,
+    GoogleOAuthAdminSerializer,
+    GoogleOAuthUserSerializer
 )
 from .services import AuthenticationService
 import logging
@@ -204,6 +207,140 @@ def resend_verification(request):
         'message': 'Please provide a valid email address.',
         'errors': serializer.errors
     }, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def google_oauth_admin(request):
+    """Handle Google OAuth for admin registration/login"""
+    serializer = GoogleOAuthAdminSerializer(data=request.data)
+    
+    if serializer.is_valid():
+        try:
+            # Verify Google token
+            user_info = AuthenticationService.verify_google_token(
+                serializer.validated_data['token']
+            )
+            
+            if not user_info:
+                return Response({
+                    'success': False,
+                    'message': 'Invalid Google token.',
+                    'errors': {'token': ['Invalid or expired token']}
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Handle OAuth admin flow
+            user, organization, is_new_user = AuthenticationService.handle_google_oauth_admin(
+                user_info,
+                serializer.validated_data['organization_name']
+            )
+            
+            # Generate JWT tokens
+            refresh = RefreshToken.for_user(user)
+            access_token = refresh.access_token
+            
+            # Update last active timestamp
+            from django.utils import timezone
+            user.last_active_at = timezone.now()
+            user.save()
+            
+            return Response({
+                'success': True,
+                'message': 'Google OAuth successful.',
+                'is_new_user': is_new_user,
+                'tokens': {
+                    'access': str(access_token),
+                    'refresh': str(refresh)
+                },
+                'user': UserProfileSerializer(user).data,
+                'organization': {
+                    'id': organization.id,
+                    'name': organization.name,
+                    'slug': organization.slug
+                }
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            logger.error(f"Google OAuth admin error: {str(e)}")
+            return Response({
+                'success': False,
+                'message': 'Google OAuth failed. Please try again.',
+                'errors': {'detail': str(e)}
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    return Response({
+        'success': False,
+        'message': 'Please correct the errors below.',
+        'errors': serializer.errors
+    }, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def google_oauth_user(request):
+    """Handle Google OAuth for user registration/login"""
+    serializer = GoogleOAuthUserSerializer(data=request.data)
+    
+    if serializer.is_valid():
+        try:
+            # Verify Google token
+            user_info = AuthenticationService.verify_google_token(
+                serializer.validated_data['token']
+            )
+            
+            if not user_info:
+                return Response({
+                    'success': False,
+                    'message': 'Invalid Google token.',
+                    'errors': {'token': ['Invalid or expired token']}
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Handle OAuth user flow
+            user, is_new_user = AuthenticationService.handle_google_oauth_user(
+                user_info,
+                serializer.validated_data.get('invitation_token')
+            )
+            
+            # Generate JWT tokens
+            refresh = RefreshToken.for_user(user)
+            access_token = refresh.access_token
+            
+            # Update last active timestamp
+            from django.utils import timezone
+            user.last_active_at = timezone.now()
+            user.save()
+            
+            return Response({
+                'success': True,
+                'message': 'Google OAuth successful.',
+                'is_new_user': is_new_user,
+                'tokens': {
+                    'access': str(access_token),
+                    'refresh': str(refresh)
+                },
+                'user': UserProfileSerializer(user).data
+            }, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            logger.error(f"Google OAuth user error: {str(e)}")
+            return Response({
+                'success': False,
+                'message': 'Google OAuth failed. Please try again.',
+                'errors': {'detail': str(e)}
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    return Response({
+        'success': False,
+        'message': 'Please correct the errors below.',
+        'errors': serializer.errors
+    }, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def google_oauth_config(request):
+    """Get Google OAuth configuration for frontend"""
+    return Response({
+        'client_id': settings.GOOGLE_OAUTH_CLIENT_ID,
+        'redirect_uri': request.build_absolute_uri('/api/auth/google/callback/')
+    })
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

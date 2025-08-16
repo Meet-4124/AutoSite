@@ -134,3 +134,16 @@ class UserProfileSerializer(serializers.ModelSerializer):
             return obj.owned_organization.name
         membership = obj.organization_memberships.first()
         return membership.organization.name if membership else None
+
+class GoogleOAuthAdminSerializer(serializers.Serializer):
+    token = serializers.CharField()
+    organization_name = serializers.CharField(max_length=200)
+    
+    def validate_organization_name(self, value):
+        # Check if organization name exists only if it's a completely new user
+        # We'll handle this in the view logic
+        return value
+
+class GoogleOAuthUserSerializer(serializers.Serializer):
+    token = serializers.CharField()
+    invitation_token = serializers.CharField(required=False, allow_blank=True)
