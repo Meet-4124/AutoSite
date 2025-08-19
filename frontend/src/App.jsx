@@ -1,16 +1,28 @@
-import { useState } from 'react'
-import './App.css'
-import GoogleLoginButton from './components/testingauth'
+import { ThemeProvider } from "@/pages/Landing/theme-provider"
+// import { Navbar } from "@/components/Navbar"
+import { Hero } from "@/pages/Landing/Hero"
+import { Features } from "@/pages/Landing/Features"
+import { CTA } from "@/pages/Landing/CTA"
+import { Footer } from "@/components/Footer"
+import { Header } from "./pages/Landing/Header"
+// import { HowItWorks } from "./components/HowItWorks"
+import { Pricing } from "./pages/Landing/Pricing"
+import { HeroValuationSection } from "./pages/Landing/HeroValuationSection"
 
 function App() {
-  const handleGoogleLogin = (credential) => {
-    console.log('Google login successful:', credential);
-  };
-
   return (
-    <>
-      <GoogleLoginButton onSuccess={handleGoogleLogin} />
-    </>
+    <ThemeProvider defaultTheme="light" storageKey="autosite-ui-theme">
+      <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+        <Header />
+        <Hero />
+        <Features />
+        <HeroValuationSection/>
+        {/* <HowItWorks/> */}
+        <Pricing/>
+        <CTA />
+        <Footer />
+      </div>
+    </ThemeProvider>
   )
 }
 
