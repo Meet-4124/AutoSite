@@ -103,7 +103,7 @@ class AuthenticationService:
         Best regards,
         The AutoSiteAI Team
         '''
-        
+        print(f'verification code : {code}')
         try:
             send_mail(
                 subject,

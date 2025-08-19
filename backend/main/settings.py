@@ -27,6 +27,16 @@ SECRET_KEY = config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
+BASE_BACKEND_URL='http://localhost:8000'
+BASE_FRONTEND_URL='http://localhost:5173'
+
+# Celery Configuration (optional for development)
+# CELERY_BROKER_URL = 'memory://'  # Use in-memory broker for development
+# CELERY_RESULT_BACKEND = 'rpc://'  # Use RPC backend for development
+
+# Uncomment these lines if you want to use Redis
+
+
 ALLOWED_HOSTS = []
 
 
@@ -183,3 +193,10 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+GOOGLE_PSI_API_KEY=config('GOOGLE_PSI_API_KEY')
+BROKER_URL = 'redis://localhost:6379/0'
+RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'UTC'
