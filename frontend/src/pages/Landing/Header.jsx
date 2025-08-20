@@ -3,9 +3,11 @@ import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Sun, Moon, Menu, X } from "lucide-react"
 import { useTheme } from "@/pages/Landing/theme-provider"
+import { useNavigate } from "react-router-dom"
 
 export function Header() {
   const { theme, setTheme } = useTheme()
+  const navigate = useNavigate()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -91,6 +93,9 @@ export function Header() {
 
               {/* Sign In Button */}
               <motion.button
+              onClick={() => {navigate('/login')
+                setIsMobileMenuOpen(false)
+              }} 
                 whileHover={{ 
                   scale: 1.05, 
                   boxShadow: "0 0 20px rgba(0, 0, 0, 0.3)" 
@@ -117,6 +122,9 @@ export function Header() {
 
               {/* Register Button */}
               <motion.button
+              onClick={() => {navigate('/register')
+                setIsMobileMenuOpen(false)
+              }}
                 whileHover={{ 
                   scale: 1.05, 
                   boxShadow: "0 0 20px rgba(0, 0, 0, 0.3)" 
