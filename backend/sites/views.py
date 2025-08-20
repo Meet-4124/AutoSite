@@ -40,11 +40,22 @@ class IsOrgMember(permissions.BasePermission):
         return OrganizationMembership.objects.filter(user=request.user).exists()
     
     def has_object_permission(self, request, view, obj):
-        # Allow if org owner or membership exists
+        # Allow if org owner
         if obj.organization.owner == request.user:
             return True
-        return OrganizationMembership.objects.filter(
+        # Must be a member of the org
+        membership = OrganizationMembership.objects.filter(
             organization=obj.organization,
+            user=request.user
+        ).first()
+        if not membership:
+            return False
+        # Admin/Manager have access to all org websites
+        if membership.role in ['admin', 'manager']:
+            return True
+        # Regular users need explicit website permission
+        return WebsitePermission.objects.filter(
+            website=obj,
             user=request.user
         ).exists()
 
@@ -130,6 +141,7 @@ def create_invitation(request):
 
     # Build invitation object
     token = secrets.token_urlsafe(32)
+    print(token)
     expires_at = timezone.now() + timedelta(days=data['expires_in_days'])
     
     try:
@@ -193,14 +205,99 @@ def accept_invitation(request, token):
     data = UserInvitationSerializer(inv).data
     return Response(data)
 
+@api_view(['POST'])
+@permission_classes([permissions.IsAuthenticated])
+def accept_invitation_claim(request, token):
+    """Claim an invitation: grant org membership and website permissions to the authenticated user."""
+    from .models import UserInvitation, InvitationWebsitePermission
+    try:
+        inv = UserInvitation.objects.get(invitation_token=token)
+    except UserInvitation.DoesNotExist:
+        return Response({'detail': 'Invalid token.'}, status=status.HTTP_404_NOT_FOUND)
+
+    # Validate expiry and usage
+    if inv.is_expired or (inv.uses_remaining == 0):
+        return Response({'detail': 'Invitation expired.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    # For email invitations, ensure the email matches the authenticated user
+    if inv.invitation_type == 'email' and inv.email:
+        if request.user.email.lower() != inv.email.lower():
+            return Response({'detail': 'This invitation is not addressed to your account.'}, status=status.HTTP_403_FORBIDDEN)
+
+    # Create or ensure organization membership
+    membership, _ = OrganizationMembership.objects.get_or_create(
+        organization=inv.organization,
+        user=request.user,
+        defaults={
+            'role': inv.default_role,
+            'invited_by': inv.invited_by,
+        }
+    )
+
+    # Grant website permissions as specified on the invitation
+    granted = []
+    level_order = {'read': 1, 'write': 2, 'manage': 3}
+    for iwp in InvitationWebsitePermission.objects.filter(invitation=inv).select_related('website'):
+        wp, created = WebsitePermission.objects.get_or_create(
+            website=iwp.website,
+            user=request.user,
+            defaults={
+                'permission_level': iwp.permission_level,
+                'granted_by': inv.invited_by,
+            }
+        )
+        if not created:
+            if level_order[iwp.permission_level] > level_order.get(wp.permission_level, 1):
+                wp.permission_level = iwp.permission_level
+                wp.save(update_fields=['permission_level'])
+        granted.append({'website_id': iwp.website.id, 'permission_level': wp.permission_level})
+
+    # Decrement uses if not unlimited
+    if inv.uses_remaining > 0:
+        inv.uses_remaining -= 1
+        inv.save(update_fields=['uses_remaining'])
+
+    from .serializers import WebsiteSerializer, MembershipSerializer
+    # Determine accessible websites for this user now
+    if (
+        (
+            hasattr(request.user, 'owned_organization') and 
+            request.user.owned_organization == inv.organization
+        )
+        or OrganizationMembership.objects.filter(
+            organization=inv.organization,
+            user=request.user,
+            role__in=['admin', 'manager']
+        ).exists()
+    ):
+        websites_qs = inv.organization.websites.all()
+    else:
+        websites_qs = Website.objects.filter(permissions__user=request.user).distinct()
+
+    return Response({
+        'success': True,
+        'message': 'Invitation accepted. Access has been granted.',
+        'membership': MembershipSerializer(membership).data,
+        'granted_permissions': granted,
+        'websites': WebsiteSerializer(websites_qs, many=True).data,
+    })
+
 class WebsiteListCreateView(generics.ListCreateAPIView):
     serializer_class = WebsiteSerializer
     permission_classes = [permissions.IsAuthenticated]
     
     def get_queryset(self):
-        org = self.request.user.owned_organization
-        # Include org websites
-        return Website.objects.filter(organization=org)
+        # Owners see all org websites; members see depending on role; regular users see permitted websites
+        try:
+            org = self.request.user.owned_organization
+            return Website.objects.filter(organization=org)
+        except Organization.DoesNotExist:
+            membership = OrganizationMembership.objects.filter(user=self.request.user).first()
+            if not membership:
+                return Website.objects.none()
+            if membership.role in ['admin', 'manager']:
+                return Website.objects.filter(organization=membership.organization)
+            return Website.objects.filter(permissions__user=self.request.user).distinct()
     
     def get_serializer_class(self):
         return WebsiteCreateSerializer if self.request.method == 'POST' else WebsiteSerializer
@@ -256,3 +353,21 @@ class WebsitePerformanceView(generics.ListAPIView):
         days = int(self.request.query_params.get("days", 30))
         since = timezone.now() - timedelta(days=days)
         return website.perf_logs.filter(run_at__gte=since)
+
+class MyWebsitesView(generics.ListAPIView):
+    """List websites the authenticated user is allowed to access."""
+    serializer_class = WebsiteSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        # Owner or admin/manager: all org websites; regular users: those with explicit permission
+        try:
+            org = self.request.user.owned_organization
+            return Website.objects.filter(organization=org)
+        except Organization.DoesNotExist:
+            membership = OrganizationMembership.objects.filter(user=self.request.user).first()
+            if not membership:
+                return Website.objects.none()
+            if membership.role in ['admin', 'manager']:
+                return Website.objects.filter(organization=membership.organization)
+            return Website.objects.filter(permissions__user=self.request.user).distinct()

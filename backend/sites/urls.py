@@ -11,11 +11,15 @@ urlpatterns = [
     path('organization/invitations/', views.create_invitation, name='create_invitation'),
     path('organization/invitations/list/', views.list_invitations, name='list_invitations'),
     path('invitations/accept/<str:token>/', views.accept_invitation, name='accept_invitation'),
+    path('invitations/accept/<str:token>/claim/', views.accept_invitation_claim, name='accept_invitation_claim'),
     
     # Website CRUD
     path('websites/', 
          views.WebsiteListCreateView.as_view(), 
          name='website_list_create'),
+    path('websites/mine/',
+         views.MyWebsitesView.as_view(),
+         name='my_websites'),
     path('websites/<int:website_id>/', 
          views.WebsiteRetrieveUpdateDestroyView.as_view(), 
          name='website_detail'),

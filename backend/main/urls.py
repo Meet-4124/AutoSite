@@ -22,4 +22,5 @@ urlpatterns = [
     path('api/auth/', include('authentication.urls')),
     path('api/sites/', include('sites.urls')),
     path('api/dashboard/', include('dashboard.urls')),
+    path("api/sentinel/", include("sentinel.urls")),
 ]

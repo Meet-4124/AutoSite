@@ -29,6 +29,8 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 
 BASE_BACKEND_URL='http://localhost:8000'
 BASE_FRONTEND_URL='http://localhost:5173'
+GOOGLE_GEMINI_API_KEY = config("GOOGLE_GEMINI_API_KEY")
+GEMINI_DAILY_BUDGET   = 200      # max calls/day for free tier
 
 # Celery Configuration (optional for development)
 # CELERY_BROKER_URL = 'memory://'  # Use in-memory broker for development
@@ -200,3 +202,4 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
+
