@@ -658,8 +658,7 @@
 //   )
 // }
 
-
-// pages/Dashboard/DashboardOverview.jsx - FIXED LAYOUT + PRICING CARD STYLING
+// pages/Dashboard/DashboardOverview.jsx - STEP 5: FIXED LAYOUT + SLIGHTLY WIDER CARD 1
 import React, { useState } from "react"
 import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -793,30 +792,40 @@ export default function DashboardOverview() {
       animate="visible"
       className="space-y-6"
     >
+  
 
-      {/* FIXED GRID LAYOUT - Better Space Utilization + PRICING CARD STYLING */}
+      {/* FIXED LAYOUT - Back to Working Grid with Slightly Wider Card 1 */}
       <motion.div 
         variants={containerVariants}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6"
       >
-        {/* Card 1: Your Sites - NARROW + PRICING CARD STYLE */}
+        {/* Card 1: Your Sites - SLIGHTLY WIDER (max-width increased) */}
         <motion.div 
           variants={itemVariants}
           whileHover={{ 
             scale: 1.02,
             boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
           }}
-          className="md:col-span-2 lg:col-span-1 lg:row-span-2 max-w-[18rem] mx-auto lg:mx-0"
+          className="md:col-span-2 lg:col-span-1 lg:row-span-2 max-w-[21rem] mx-auto lg:mx-0"
         >
-          <div className="h-[38rem] w-[full] relative rounded-3xl p-8 overflow-hidden
-            bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800
-            border border-slate-700/50
-            shadow-2xl backdrop-blur-xl">
+          <div className="relative p-6 rounded-[30px] h-[600px] w-full max-w-[450px] mx-auto
+                backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group">
             
-            {/* Glassmorphism overlay */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
             
-            {/* Content */}
             <div className="relative z-10 h-full flex flex-col">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-bold text-white">Your Sites</h3>
@@ -825,7 +834,7 @@ export default function DashboardOverview() {
                 </span>
               </div>
               
-              <div className="flex-1 space-y-3 overflow-y-hide scrollbar-hide">
+              <div className="flex-1 space-y-3 overflow-y-auto scrollbar-hide">
                 {dummyData.websites.map((website) => (
                   <motion.div
                     key={website.id}
@@ -852,7 +861,7 @@ export default function DashboardOverview() {
                         )}
                       </div>
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-slate-400 hover:text-white">
+                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-slate-400 hover:text-white" >
                           <ExternalLink className="w-3 h-3" />
                         </Button>
                       </div>
@@ -861,7 +870,6 @@ export default function DashboardOverview() {
                 ))}
               </div>
 
-              {/* PRICING SECTION BUTTON STYLING */}
               <motion.button 
                 whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(59, 130, 246, 0.4)" }}
                 whileTap={{ scale: 0.95 }}
@@ -883,7 +891,7 @@ export default function DashboardOverview() {
           </div>
         </motion.div>
 
-        {/* Card 2: Security Status - PRICING CARD STYLE */}
+        {/* Card 2: Security Status */}
         <motion.div 
           variants={itemVariants}
           whileHover={{ 
@@ -892,10 +900,21 @@ export default function DashboardOverview() {
           }}
           className="md:col-span-1 lg:col-span-1"
         >
-          <div className="h-[18rem] w-full relative rounded-3xl p-6 overflow-hidden
-            bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800
-            border border-slate-700/50
-            shadow-2xl backdrop-blur-xl">
+          <div className="relative p-6 rounded-[30px] h-[300px] w-full max-w-[420px] mx-auto
+                backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group">
             
             <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-transparent pointer-events-none" />
             
@@ -945,19 +964,30 @@ export default function DashboardOverview() {
           </div>
         </motion.div>
 
-        {/* Card 3: Web Vitals - PRICING CARD STYLE */}
+        {/* Card 3: Web Vitals - Extended */}
         <motion.div 
           variants={itemVariants}
           whileHover={{ 
-            scale: 1.02,
+            scale: 1.01,
             boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
           }}
-          className="md:col-span-1 lg:col-span-1"
+          className="md:col-span-2 lg:col-span-3"
         >
-          <div className="h-[18rem] w-full relative rounded-3xl p-6 overflow-hidden
-            bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800
-            border border-slate-700/50
-            shadow-2xl backdrop-blur-xl">
+          <div className="relative p-6 rounded-[30px] h-[300px] w-full max-w-[760px] mx-auto
+                backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group">
             
             <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-transparent pointer-events-none" />
             
@@ -967,71 +997,100 @@ export default function DashboardOverview() {
                 <h3 className="text-xl font-bold text-white">Web Vitals Scores</h3>
               </div>
 
-              <div className="space-y-4 flex-1">
-                <select
-                  value={selectedWebsite}
-                  onChange={(e) => setSelectedWebsite(parseInt(e.target.value))}
-                  className="w-full p-2 text-sm rounded-xl bg-slate-700/50 border border-slate-600/30 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  {Object.entries(dummyData.performance.websites).map(([id, data]) => (
-                    <option key={id} value={id} className="bg-slate-800">
-                      {data.name}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="space-y-4">
+                  <select
+                    value={selectedWebsite}
+                    onChange={(e) => setSelectedWebsite(parseInt(e.target.value))}
+                    className="w-full p-2 text-sm rounded-xl bg-slate-700/50 border border-slate-600/30 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    {Object.entries(dummyData.performance.websites).map(([id, data]) => (
+                      <option key={id} value={id} className="bg-slate-800">
+                        {data.name}
+                      </option>
+                    ))}
+                  </select>
 
-                {selectedWebsiteData && (
-                  <>
+                  {selectedWebsiteData && (
                     <div className="text-center">
-                      <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${getPerformanceScore(selectedWebsiteData.overall_score).bg} border border-slate-600/30`}>
-                        <span className={`text-2xl font-bold ${getPerformanceScore(selectedWebsiteData.overall_score).color}`}>
+                      <div className={`inline-flex items-center gap-2 px-4 py-3 rounded-full ${getPerformanceScore(selectedWebsiteData.overall_score).bg} border border-slate-600/30`}>
+                        <span className={`text-3xl font-bold ${getPerformanceScore(selectedWebsiteData.overall_score).color}`}>
                           {selectedWebsiteData.overall_score}
                         </span>
                         {getTrendIcon(selectedWebsiteData.trend)}
                       </div>
-                      <p className="text-xs text-slate-400 mt-1">Overall Score</p>
+                      <p className="text-sm text-slate-400 mt-2">Overall Score</p>
                     </div>
+                  )}
+                </div>
 
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs text-slate-400">LCP</span>
-                        <span className="text-xs font-medium text-white">
-                          {(selectedWebsiteData.lcp_ms / 1000).toFixed(1)}s
-                        </span>
+                <div className="space-y-3">
+                  {selectedWebsiteData && (
+                    <>
+                      <div className="p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-slate-400">LCP</span>
+                          <span className="text-sm font-medium text-white">
+                            {(selectedWebsiteData.lcp_ms / 1000).toFixed(1)}s
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs text-slate-400">INP</span>
-                        <span className="text-xs font-medium text-white">
-                          {selectedWebsiteData.inp_ms}ms
-                        </span>
+                      <div className="p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-slate-400">INP</span>
+                          <span className="text-sm font-medium text-white">
+                            {selectedWebsiteData.inp_ms}ms
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs text-slate-400">CLS</span>
-                        <span className="text-xs font-medium text-white">
-                          {selectedWebsiteData.cls.toFixed(2)}
-                        </span>
+                      <div className="p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-slate-400">CLS</span>
+                          <span className="text-sm font-medium text-white">
+                            {selectedWebsiteData.cls.toFixed(2)}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
+
+                <div className="bg-slate-700/20 border border-slate-600/30 rounded-xl p-4 flex items-center justify-center">
+                  <div className="text-center">
+                    <Activity className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                    <p className="text-sm text-slate-400">Performance Graph</p>
+                    <p className="text-xs text-slate-500 mt-1">Coming Soon</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* Card 4: Guardian Log - PRICING CARD STYLE + BETTER SPACE UTILIZATION */}
+        {/* Card 4: Guardian Log */}
         <motion.div 
           variants={itemVariants}
           whileHover={{ 
             scale: 1.005,
             boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
           }}
-          className="md:col-span-2 lg:col-span-3"
+          className="md:col-span-2 lg:col-span-4"
         >
-          <div className="h-[18rem] w-full relative rounded-3xl p-6 overflow-hidden
-            bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800
-            border border-slate-700/50
-            shadow-2xl backdrop-blur-xl">
+          <div className="relative p-6 rounded-[30px] h-[280px] w-full max-w-[1000px] mx-auto
+                backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group">
             
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent pointer-events-none" />
             
@@ -1041,8 +1100,8 @@ export default function DashboardOverview() {
                 <h3 className="text-xl font-bold text-white">Guardian Log</h3>
               </div>
 
-              <div className="flex-1 overflow-y-auto over-flow-auto scrollbar-hide">
-                <div className="space-y-2">
+              <div className="flex-1 overflow-y-auto scrollbar-hide">
+                <div className="space-y-3">
                   {dummyData.activities.map((activity) => (
                     <motion.div
                       key={activity.id}

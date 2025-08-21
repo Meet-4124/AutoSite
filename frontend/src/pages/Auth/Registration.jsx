@@ -218,7 +218,21 @@ export function Registration() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="relative w-full max-w-md z-10"
+      className="relative p-6 rounded-[30px] h-[950px] w-full max-w-[450px] mx-auto
+                backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group"
     >
         <Card className="bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border border-white/20 dark:border-gray-700/30 shadow-2xl">
           <CardHeader className="text-center space-y-4">

@@ -608,6 +608,10 @@ import ForgotPassword from './pages/Auth/ForgotPassword';
 // Dashboard Layout & Pages
 import DashboardLayout from './layouts/DashboardLayout';
 import DashboardOverview from './pages/Dashboard/DashboardOverview';
+import IntegrityPage from './pages/Dashboard/IntegrityPage';
+import ProfilePage from './pages/Dashboard/ProfilePage';
+import SentinelPage from './pages/Dashboard/SentinelPage';
+import CMSPage from './pages/Dashboard/CMSPage';
 
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
@@ -701,31 +705,20 @@ function App() {
             
             {/* Dashboard Sub-pages */}
             <Route path="integrity" element={
-              <ComingSoonPage 
-                title="Integrity Monitoring" 
-                description="Advanced website integrity monitoring and automated checks to ensure your site remains secure and functional."
+              <IntegrityPage
               />
             } />
             
             <Route path="sentinel" element={
-              <ComingSoonPage 
-                title="AI Sentinel" 
-                description="AI-powered content monitoring and fact-checking to maintain the accuracy and quality of your website content."
-              />
+              <SentinelPage/>
             } />
             
             <Route path="cms" element={
-              <ComingSoonPage 
-                title="Content Management" 
-                description="Seamless integration with popular CMS platforms for centralized content management and monitoring."
-              />
+              <CMSPage/>
             } />
             
             <Route path="profile" element={
-              <ComingSoonPage 
-                title="Profile Settings" 
-                description="Manage your account settings, preferences, and organization details from your personalized profile."
-              />
+              <ProfilePage />
             } />
 
             {/* Additional Dashboard Features */}

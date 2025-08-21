@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import { Check, Star } from "lucide-react"
 
 export function Pricing() {
+  
   const plans = [
     {
       name: "Starter",
@@ -193,6 +194,9 @@ export function Pricing() {
 
                   {/* CTA Button - Compact */}
                   <motion.button
+                  onClick={() => {navigate('/login')
+                setIsMobileMenuOpen(false)
+              }} 
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className={`
