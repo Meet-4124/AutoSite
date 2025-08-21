@@ -196,3 +196,59 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom scrollbar styles for dashboard cards */
+@layer components {
+  /* Custom scrollbar for left card (tall card with list) */
+  .dashboard-left-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+  }
+  
+  .dashboard-left-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .dashboard-left-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .dashboard-left-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.3);
+    border-radius: 3px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  
+  .dashboard-left-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(148, 163, 184, 0.5);
+  }
+  
+  /* Custom scrollbar for bottom wide card (logs) */
+  .dashboard-bottom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+  }
+  
+  .dashboard-bottom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .dashboard-bottom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .dashboard-bottom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.3);
+    border-radius: 3px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  
+  .dashboard-bottom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(148, 163, 184, 0.5);
+  }
+  
+  /* Hide horizontal scrollbar for all dashboard cards */
+  .dashboard-no-x-scroll {
+    overflow-x: hidden;
+  }
+}
