@@ -675,7 +675,8 @@ import {
   Minus,
   Plus,
   ExternalLink,
-  Settings
+  Settings,
+  ArrowRight
 } from "lucide-react"
 
 // 🧪 DUMMY DATA - Easy to replace with API calls
@@ -839,14 +840,14 @@ export default function DashboardOverview() {
                   <motion.div
                     key={website.id}
                     whileHover={{ scale: 1.02 }}
-                    className="p-4 rounded-xl bg-slate-700/40 border border-slate-600/30 backdrop-blur-sm"
+                    className="p-5 rounded-xl bg-slate-700/40 border border-slate-600/30 backdrop-blur-sm "
                   >
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between w-[100%]">
                       <div className="flex-1 min-w-0 pr-2">
                         <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-semibold text-white truncate text-sm">
+                          {/* <h4 className="font-semibold text-white truncate text-sm">
                             {website.name}
-                          </h4>
+                          </h4> */}
                           <div className={`${getStatusColor(website.status)}`}>
                             {getStatusIcon(website.status)}
                           </div>
@@ -870,23 +871,36 @@ export default function DashboardOverview() {
                 ))}
               </div>
 
-              <motion.button 
-                whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(59, 130, 246, 0.4)" }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => console.log('Add new website')}
-                className="
-                  w-full mt-6 py-3 px-6 
-                  bg-gradient-to-r from-blue-600 to-blue-700 
-                  hover:from-blue-700 hover:to-blue-800 
-                  text-white font-semibold rounded-2xl 
-                  border border-blue-500/30
-                  transition-all duration-300 
-                  shadow-lg shadow-blue-500/25
-                  flex items-center justify-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                ADD NEW SITE
-              </motion.button>
+              <motion.button
+          // onClick={() => {navigate('/login')
+          //       setIsMobileMenuOpen(false)
+          //     }} 
+            whileHover={{ 
+              scale: 1.05,
+              boxShadow: "0 6px 24px 0 rgba(60, 130, 230, 0.35)" 
+            }}
+            whileTap={{ scale: 0.95 }}
+            className="
+              relative flex items-center gap-2 
+              px-6 py-3 sm:px-7 sm:py-3.5 md:px-3 md:py-2 text-sm sm:text-base font-medium rounded-[22px] 
+              bg-white 
+              text-gray-700
+              border border-blue-200/60
+              shadow-[0_2px_16px_0_rgba(96,165,250,0.12)]
+              transition-all duration-300
+              before:absolute before:inset-0 before:rounded-[22px] before:bg-gradient-to-br before:from-blue-400/15 before:to-blue-600/10 before:pointer-events-none
+              after:absolute after:top-1 after:left-1 after:right-1 after:h-4 sm:after:h-5 after:rounded-t-[18px] after:bg-gradient-to-r after:from-white/70 after:to-white/20 after:pointer-events-none
+              focus:outline-none focus:ring-2 focus:ring-blue-400/60
+              overflow-hidden
+              group
+              min-h-[10px]
+            "
+          >
+            <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
+              Add new site
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-x-1 transition-transform duration-200" />
+            </span>
+          </motion.button>
             </div>
           </div>
         </motion.div>
@@ -956,7 +970,7 @@ export default function DashboardOverview() {
                   </p>
                 </div>
 
-                <button className="w-full py-2 px-4 bg-slate-700/50 hover:bg-slate-700 text-blue-400 text-sm font-medium rounded-xl border border-slate-600/30 transition-colors">
+                <button className="w-full py-2.5 px-5 rounded-2xl font-semibold text-sm transition-all duration-300 relative overflow-hidden backdrop-blur-sm bg-gradient-to-br from-white-500 to-gray-600 text-gray-900 dark:text-white border dark:border-white/40 hover:bg-white/60 dark:hover:bg-gray-700/60">
                   View Details
                 </button>
               </div>
