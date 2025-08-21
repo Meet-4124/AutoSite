@@ -1,0 +1,7 @@
+1) npm i tailwindcss
+2) npx shadcn@latest init
+3) npx shadcn@latest add button
+4) npx shadcn@latest add card
+5) npm install react-countup
+
+
