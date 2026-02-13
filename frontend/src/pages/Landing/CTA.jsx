@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
 import CountUp from 'react-countup'
 import { useState } from 'react'
+import { useNavigate } from "react-router-dom"
 
 export function CTA() {
   const [startCounter, setStartCounter] = useState(false)
-
+  const navigate = useNavigate()
   return (
     <section className="py-24 bg-white dark:bg-gray-950 relative overflow-hidden">
       {/* Subtle Background Elements - Very minimal like Cluely */}
@@ -69,6 +70,9 @@ export function CTA() {
           className="mb-12 flex justify-center"
         >
           <motion.button
+          onClick={() => {navigate('/login')
+                setIsMobileMenuOpen(false)
+              }} 
             whileHover={{
               scale: 1.05,
               boxShadow: "0 20px 25px -5px rgba(60, 130, 230, 0.35), 0 10px 10px -5px rgba(60, 130, 230, 0.35)"

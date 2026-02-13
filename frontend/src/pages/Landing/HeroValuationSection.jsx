@@ -2,9 +2,11 @@
 import React, { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 // import { Apple, Windows } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 export function HeroValuationSection() {
   const [activeTextIndex, setActiveTextIndex] = useState(0)
+  const navigate = useNavigate()
   
   const middleTexts = [
     "Broken Links.",
@@ -166,6 +168,9 @@ export function HeroValuationSection() {
           >
             {/* Primary Button - Matching Hero "Get Started for Free" Style */}
             <motion.button
+            onClick={() => {navigate('/login')
+                setIsMobileMenuOpen(false)
+              }} 
               whileHover={{ 
                 scale: 1.05,
                 boxShadow: "0 20px 25px -5px rgba(60, 130, 230, 0.35), 0 10px 10px -5px rgba(60, 130, 230, 0.35)"
@@ -192,6 +197,10 @@ export function HeroValuationSection() {
 
             {/* Secondary Button - Same Hero Style */}
             <motion.button
+            onClick={() => {navigate('/login')
+                setIsMobileMenuOpen(false)
+              }} 
+            
               whileHover={{ 
                 scale: 1.05,
                 boxShadow: "0 20px 25px -5px rgba(60, 130, 230, 0.35), 0 10px 10px -5px rgba(60, 130, 230, 0.35)"

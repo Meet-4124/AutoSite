@@ -1,8 +1,10 @@
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 export function Hero() {
+  const navigate = useNavigate()
   return (
     <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gray-50 dark:bg-gray-950">
       {/* Subtle Background Elements */}
@@ -69,6 +71,9 @@ export function Hero() {
           className="flex flex-col items-start gap-4" 
         >
           <motion.button
+          onClick={() => {navigate('/login')
+                setIsMobileMenuOpen(false)
+              }} 
             whileHover={{ 
               scale: 1.05,
               boxShadow: "0 6px 24px 0 rgba(60, 130, 230, 0.35)" 
