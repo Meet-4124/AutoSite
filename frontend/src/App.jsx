@@ -64,21 +64,21 @@
 //       <Router>
 //         <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
 //           <Header />
-          
+
 //           <Routes>
 //             {/* Landing Page Route */}
 //             <Route path="/" element={<LandingPage />} />
-            
+
 //             {/* Auth Routes */}
 //             <Route path="/login" element={<LoginPage />} />
 //             <Route path="/register" element={<Registration />} />
-            
+
 //             {/* TODO: Add more routes as we build them */}
 //             {/* <Route path="/register" element={<RegisterPage />} /> */}
 //             {/* <Route path="/dashboard" element={<DashboardPage />} /> */}
 //             {/* <Route path="/portfolio" element={<PortfolioPage />} /> */}
 //           </Routes>
-          
+
 //           <Footer />
 //         </div>
 //       </Router>
@@ -140,14 +140,14 @@
 //         <Routes>
 //           {/* Landing Page Route */}
 //           <Route path="/" element={<LandingPage />} />
-          
+
 //           {/* Auth Routes - Standalone (No Header/Footer) */}
 //           <Route path="/login" element={
 //             <AuthLayout>
 //               <LoginPage />
 //             </AuthLayout>
 //           } />
-          
+
 //           <Route path="/register" element={
 //             <AuthLayout>
 //               <Registration />
@@ -160,7 +160,7 @@
 //               <div>Email Verification Page - Coming Soon</div>
 //             </AuthLayout>
 //           } />
-          
+
 //           <Route path="/forgot-password" element={
 //             <AuthLayout>
 //               <div>Forgot Password Page - Coming Soon</div>
@@ -251,14 +251,14 @@
 //         <Routes>
 //           {/* Landing Page Route */}
 //           <Route path="/" element={<LandingPage />} />
-          
+
 //           {/* Auth Routes - Standalone (No Header/Footer) */}
 //           <Route path="/login" element={
 //             <AuthLayout>
 //               <LoginPage />
 //             </AuthLayout>
 //           } />
-          
+
 //           <Route path="/register" element={
 //             <AuthLayout>
 //               <Registration />
@@ -270,7 +270,7 @@
 //               <EmailVerification />
 //             </AuthLayout>
 //           } />
-          
+
 //           <Route path="/forgot-password" element={
 //             <AuthLayout>
 //               <ForgotPassword />
@@ -284,7 +284,7 @@
 //             </ProtectedRoute>
 //           }>
 //             <Route index element={<DashboardOverview />} />
-            
+
 //             {/* Future nested routes */}
 //             <Route path="integrity" element={<div>Integrity Page - Coming Soon</div>} />
 //             <Route path="sentinel" element={<div>Sentinel Page - Coming Soon</div>} />
@@ -375,14 +375,14 @@
 //         <Routes>
 //           {/* Landing Page Route */}
 //           <Route path="/" element={<LandingPage />} />
-          
+
 //           {/* Auth Routes - Standalone (No Header/Footer) */}
 //           <Route path="/login" element={
 //             <AuthLayout>
 //               <LoginPage />
 //             </AuthLayout>
 //           } />
-          
+
 //           <Route path="/register" element={
 //             <AuthLayout>
 //               <Registration />
@@ -394,7 +394,7 @@
 //               <EmailVerification />
 //             </AuthLayout>
 //           } />
-          
+
 //           <Route path="/forgot-password" element={
 //             <AuthLayout>
 //               <ForgotPassword />
@@ -403,18 +403,18 @@
 
 //           {/* 🧪 TESTING MODE: Dashboard Routes (Direct Access) */}
 //           {/* PRODUCTION: Wrap these routes with ProtectedRoute like this: */}
-          
+
 //           <Route path="/dashboard" element={
 //             <ProtectedRoute>
 //               <DashboardLayout />
 //             </ProtectedRoute>
 //           } />
-          
-         
-          
+
+
+
 //           {/*<Route path="/dashboard" element={<DashboardLayout />}>
 //             <Route index element={<DashboardOverview />} />
-            
+
 //             Dashboard Nested Routes - All directly accessible for testing
 //             <Route path="integrity" element={
 //               <div className="p-8 text-center">
@@ -428,7 +428,7 @@
 //                 </div>
 //               </div>
 //             } />
-            
+
 //             <Route path="sentinel" element={
 //               <div className="p-8 text-center">
 //                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Sentinel Page</h1>
@@ -441,7 +441,7 @@
 //                 </div>
 //               </div>
 //             } />
-            
+
 //             <Route path="cms" element={
 //               <div className="p-8 text-center">
 //                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">CMS Page</h1>
@@ -454,7 +454,7 @@
 //                 </div>
 //               </div>
 //             } />
-            
+
 //             <Route path="profile" element={
 //               <div className="p-8 text-center">
 //                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Profile Page</h1>
@@ -550,7 +550,7 @@
 //                     </a>
 //                   ))}
 //                 </div>
-                
+
 //                 <div className="mt-12 p-6 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
 //                   <h3 className="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">⚠️ Testing Mode Active</h3>
 //                   <p className="text-sm text-yellow-700 dark:text-yellow-300">
@@ -604,6 +604,7 @@ import LoginPage from "./pages/Auth/LoginPage"
 import { Registration } from './pages/Auth/Registration';
 import EmailVerification from './pages/Auth/EmailVerification';
 import ForgotPassword from './pages/Auth/ForgotPassword';
+import AcceptInvitationPage from './pages/Auth/AcceptInvitationPage'; // Added import
 
 // Dashboard Layout & Pages
 import DashboardLayout from './layouts/DashboardLayout';
@@ -612,6 +613,8 @@ import IntegrityPage from './pages/Dashboard/IntegrityPage';
 import ProfilePage from './pages/Dashboard/ProfilePage';
 import SentinelPage from './pages/Dashboard/SentinelPage';
 import CMSPage from './pages/Dashboard/CMSPage';
+import OrganizationPage from './pages/Dashboard/OrganizationPage';
+import WebsiteManagementPage from './pages/Dashboard/WebsiteManagementPage';
 
 // Protected Route Component
 import ProtectedRoute from './components/ProtectedRoute';
@@ -623,8 +626,8 @@ const LandingPage = () => {
       <Header />
       <Hero />
       <Features />
-      <HeroValuationSection/>
-      <Pricing/>
+      <HeroValuationSection />
+      <Pricing />
       <CTA />
       <Footer />
     </div>
@@ -668,14 +671,14 @@ function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
-          
+
           {/* Authentication Routes */}
           <Route path="/login" element={
             <AuthLayout>
               <LoginPage />
             </AuthLayout>
           } />
-          
+
           <Route path="/register" element={
             <AuthLayout>
               <Registration />
@@ -687,12 +690,25 @@ function App() {
               <EmailVerification />
             </AuthLayout>
           } />
-          
+
           <Route path="/forgot-password" element={
             <AuthLayout>
               <ForgotPassword />
             </AuthLayout>
           } />
+
+          {/* Test route to verify routing is working */}
+          <Route path="/test-invitation" element={
+            <div className="min-h-screen flex items-center justify-center bg-blue-50 dark:bg-blue-900/20">
+              <div className="text-center">
+                <h1 className="text-2xl font-bold text-blue-900 dark:text-blue-100">Test Route Working</h1>
+                <p className="text-blue-700 dark:text-blue-300">If you can see this, routing is working correctly.</p>
+              </div>
+            </div>
+          } />
+
+          {/* Invitation route - must be before catch-all */}
+          <Route path="/accept-invitation/:token" element={<AcceptInvitationPage />} />
 
           {/* Protected Dashboard Routes */}
           <Route path="/dashboard" element={
@@ -702,57 +718,52 @@ function App() {
           }>
             {/* Dashboard Home - Shows Overview */}
             <Route index element={<DashboardOverview />} />
-            
+
             {/* Dashboard Sub-pages */}
             <Route path="integrity" element={
               <IntegrityPage
               />
             } />
-            
+
             <Route path="sentinel" element={
-              <SentinelPage/>
+              <SentinelPage />
             } />
-            
+
             <Route path="cms" element={
-              <CMSPage/>
+              <OrganizationPage />
             } />
-            
+
             <Route path="profile" element={
               <ProfilePage />
             } />
 
             {/* Additional Dashboard Features */}
-            <Route path="websites" element={
-              <ComingSoonPage 
-                title="Website Management" 
-                description="Comprehensive management interface for all your monitored websites with detailed analytics and controls."
-              />
-            } />
+            <Route path="websites" element={<WebsiteManagementPage />} />
 
             <Route path="performance" element={
-              <ComingSoonPage 
-                title="Performance Analytics" 
+              <ComingSoonPage
+                title="Performance Analytics"
                 description="In-depth performance metrics, Core Web Vitals tracking, and optimization recommendations for your websites."
               />
             } />
 
             <Route path="security" element={
-              <ComingSoonPage 
-                title="Security Overview" 
+              <ComingSoonPage
+                title="Security Overview"
                 description="Real-time security monitoring, threat detection, and vulnerability assessments for comprehensive protection."
               />
             } />
 
             <Route path="team" element={
-              <ComingSoonPage 
-                title="Team Management" 
+              <ComingSoonPage
+                title="Team Management"
                 description="Collaborate with your team members, manage permissions, and control access to your website monitoring dashboard."
               />
             } />
 
             <Route path="settings" element={
-              <ComingSoonPage 
-                title="Account Settings" 
+              <ComingSoonPage
+                title="Account Settings"
                 description="Configure notifications, billing preferences, integrations, and other account-related settings."
               />
             } />
@@ -776,14 +787,14 @@ function App() {
                   The page you're looking for doesn't exist or has been moved.
                 </p>
                 <div className="space-y-3">
-                  <a 
-                    href="/" 
+                  <a
+                    href="/"
                     className="block w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
                   >
                     ← Back to Home
                   </a>
-                  <a 
-                    href="/dashboard" 
+                  <a
+                    href="/dashboard"
                     className="block w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-900 dark:text-white font-medium rounded-lg transition-colors"
                   >
                     Go to Dashboard

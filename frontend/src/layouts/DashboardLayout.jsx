@@ -68,7 +68,7 @@
 //   const handleLogout = async () => {
 //     try {
 //       const refreshToken = localStorage.getItem("refresh_token")
-      
+
 //       await fetch("http://localhost:8000/api/auth/logout/", {
 //         method: "POST",
 //         headers: {
@@ -108,13 +108,13 @@
 //       <div className="absolute inset-0 pointer-events-none">
 //         {/* Subtle gradient background */}
 //         <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-purple-50/20 dark:from-blue-900/20 dark:via-transparent dark:to-purple-900/10" />
-        
+
 //         {/* Floating geometric shapes */}
 //         <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-blue-400/10 to-purple-400/10 rounded-full blur-xl" />
 //         <div className="absolute top-40 right-20 w-20 h-20 bg-gradient-to-r from-purple-400/10 to-pink-400/10 rounded-full blur-lg" />
 //         <div className="absolute bottom-32 left-20 w-28 h-28 bg-gradient-to-r from-indigo-400/10 to-blue-400/10 rounded-full blur-xl" />
 //         <div className="absolute bottom-20 right-32 w-16 h-16 bg-gradient-to-r from-pink-400/10 to-purple-400/10 rounded-full blur-lg" />
-        
+
 //         {/* Grid pattern overlay */}
 //         <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.05]">
 //           <div className="absolute inset-0" style={{
@@ -142,7 +142,7 @@
 //               A
 //             </div>
 //             <span className="text-xl font-bold text-gray-900 dark:text-white">AutoSite</span>
-            
+
 //             {/* Mobile close button */}
 //             <Button
 //               onClick={() => setSidebarOpen(false)}
@@ -189,7 +189,7 @@
 //               <User className="w-5 h-5" />
 //               Profile
 //             </Button>
-            
+
 //             <div className="flex items-center gap-3 mb-4">
 //               <div className="w-8 h-8 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
 //                 {user.full_name?.charAt(0) || user.email.charAt(0)}
@@ -203,7 +203,7 @@
 //                 </p>
 //               </div>
 //             </div>
-            
+
 //             <Button
 //               onClick={handleLogout}
 //               variant="outline"
@@ -299,7 +299,7 @@
 //   const navigate = useNavigate()
 //   const location = useLocation()
 //   const [sidebarOpen, setSidebarOpen] = useState(false)
-  
+
 //   // 🧪 TESTING MODE: Initialize with dummy data directly
 //   const [user, setUser] = useState({
 //     id: 1,
@@ -316,7 +316,7 @@
 //       setUser(JSON.parse(userData))
 //     }
 //     // If no userData, we already have dummy data from useState above
-    
+
 //     // PRODUCTION: Uncomment this for real authentication
 //     // if (userData) {
 //     //   setUser(JSON.parse(userData))
@@ -365,7 +365,7 @@
 //     /*
 //     try {
 //       const refreshToken = localStorage.getItem("refresh_token")
-      
+
 //       await fetch("http://localhost:8000/api/auth/logout/", {
 //         method: "POST",
 //         headers: {
@@ -410,13 +410,13 @@
 //       <div className="absolute inset-0 pointer-events-none">
 //         {/* Subtle gradient background */}
 //         <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-purple-50/20 dark:from-blue-900/20 dark:via-transparent dark:to-purple-900/10" />
-        
+
 //         {/* Floating geometric shapes */}
 //         <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-blue-400/10 to-purple-400/10 rounded-full blur-xl" />
 //         <div className="absolute top-40 right-20 w-20 h-20 bg-gradient-to-r from-purple-400/10 to-pink-400/10 rounded-full blur-lg" />
 //         <div className="absolute bottom-32 left-20 w-28 h-28 bg-gradient-to-r from-indigo-400/10 to-blue-400/10 rounded-full blur-xl" />
 //         <div className="absolute bottom-20 right-32 w-16 h-16 bg-gradient-to-r from-pink-400/10 to-purple-400/10 rounded-full blur-lg" />
-        
+
 //         {/* Grid pattern overlay */}
 //         <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.05]">
 //           <div className="absolute inset-0" style={{
@@ -444,7 +444,7 @@
 //               A
 //             </div>
 //             <span className="text-xl font-bold text-gray-900 dark:text-white">AutoSite</span>
-            
+
 //             {/* Mobile close button */}
 //             <Button
 //               onClick={() => setSidebarOpen(false)}
@@ -498,7 +498,7 @@
 //               <User className="w-5 h-5" />
 //               Profile
 //             </Button>
-            
+
 //             <div className="flex items-center gap-3 mb-4">
 //               <div className="w-8 h-8 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
 //                 {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'T'}
@@ -512,7 +512,7 @@
 //                 </p>
 //               </div>
 //             </div>
-            
+
 //             <Button
 //               onClick={handleLogout}
 //               variant="outline"
@@ -608,7 +608,7 @@
 //   const navigate = useNavigate()
 //   const location = useLocation()
 //   const [sidebarOpen, setSidebarOpen] = useState(false)
-  
+
 //   // 🧪 TESTING MODE: Initialize with dummy data directly
 //   const [user, setUser] = useState({
 //     id: 1,
@@ -695,14 +695,14 @@
 
 //         {/* Sidebar content - EXACT Landing Page Glass */}
 //         <div className="relative flex flex-col h-full w-56 bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border-r border-white/20 dark:border-gray-700/30 shadow-2xl">
-          
+
 //           {/* Logo - Same as Landing Header */}
 //           <div className="flex items-center gap-3 px-4 py-4 border-b border-white/20 dark:border-gray-700/30">
 //             <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
 //               A
 //             </div>
 //             <span className="text-lg font-bold text-gray-900 dark:text-white">AutoSite</span>
-            
+
 //             <Button
 //               onClick={() => setSidebarOpen(false)}
 //               variant="ghost"
@@ -765,7 +765,7 @@
 //               <User className="w-4 h-4" />
 //               Profile
 //             </motion.button>
-            
+
 //             <div className="flex items-center gap-2 mb-2 p-2 rounded-lg bg-white/30 dark:bg-gray-800/30 border border-white/20 dark:border-gray-700/20">
 //               <div className="w-6 h-6 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
 //                 {user?.full_name?.charAt(0) || 'T'}
@@ -779,7 +779,7 @@
 //                 </p>
 //               </div>
 //             </div>
-            
+
 //             <motion.button
 //               onClick={handleLogout}
 //               whileHover={{ scale: 1.02 }}
@@ -860,16 +860,18 @@ import {
   Sun,
   Moon,
   Bell,
-  User
+  User,
+  Globe
 } from "lucide-react"
 import { useTheme } from "@/pages/Landing/theme-provider"
+import authService from "@/services/authService"
 
 export default function DashboardLayout() {
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  
+
   // Production: Get user data from localStorage/context
   const [user, setUser] = useState(() => {
     const storedUser = localStorage.getItem('user')
@@ -882,7 +884,7 @@ export default function DashboardLayout() {
     }
   })
 
-  // Navigation items
+  // Navigation items - filter based on user role
   const navigationItems = [
     {
       name: "Dashboard",
@@ -902,19 +904,33 @@ export default function DashboardLayout() {
       icon: Eye,
       current: location.pathname.startsWith("/dashboard/sentinel")
     },
-    {
-      name: "CMS",
+    // Only show Organization page to admins
+    ...(user?.organization_role === 'admin' ? [{
+      name: "Organization",
       href: "/dashboard/cms",
       icon: Settings,
       current: location.pathname.startsWith("/dashboard/cms")
+    }] : []),
+    {
+      name: "Websites",
+      href: "/dashboard/websites",
+      icon: Globe,
+      current: location.pathname.startsWith("/dashboard/websites")
     }
   ]
 
-  const handleLogout = () => {
-    localStorage.removeItem("access_token")
-    localStorage.removeItem("refresh_token")
-    localStorage.removeItem("user")
-    navigate("/login")
+  const handleLogout = async () => {
+    try {
+      await authService.logout()
+      navigate("/")
+    } catch (error) {
+      console.error("Logout error:", error)
+      // Even if logout API fails, clear local storage and redirect
+      localStorage.removeItem("access_token")
+      localStorage.removeItem("refresh_token")
+      localStorage.removeItem("user")
+      navigate("/login")
+    }
   }
 
   return (
@@ -922,11 +938,11 @@ export default function DashboardLayout() {
       {/* Landing Page Background Elements */}
       <div className="absolute inset-0">
         <motion.div
-          animate={{ 
+          animate={{
             rotate: [0, 360],
             scale: [1, 1.1, 1],
           }}
-          transition={{ 
+          transition={{
             duration: 20,
             repeat: Infinity,
             ease: "linear"
@@ -934,11 +950,11 @@ export default function DashboardLayout() {
           className="absolute top-1/4 right-1/4 w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 bg-gradient-to-br from-blue-100/30 to-purple-100/30 dark:from-blue-900/20 dark:to-purple-900/20 rounded-full blur-3xl"
         />
         <motion.div
-          animate={{ 
+          animate={{
             rotate: [360, 0],
             scale: [1, 1.2, 1],
           }}
-          transition={{ 
+          transition={{
             duration: 25,
             repeat: Infinity,
             ease: "linear"
@@ -959,14 +975,14 @@ export default function DashboardLayout() {
 
         {/* Sidebar content */}
         <div className="relative flex flex-col h-full w-56 bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border-r border-white/20 dark:border-gray-700/30 shadow-2xl">
-          
+
           {/* Logo */}
           <div className="flex items-center gap-3 px-4 py-4 border-b border-white/20 dark:border-gray-700/30">
             <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
               A
             </div>
             <span className="text-lg font-bold text-gray-900 dark:text-white">AutoSite</span>
-            
+
             <Button
               onClick={() => setSidebarOpen(false)}
               variant="ghost"
@@ -989,16 +1005,15 @@ export default function DashboardLayout() {
                       navigate(item.href)
                       setSidebarOpen(false)
                     }}
-                    whileHover={{ 
-                      scale: 1.02, 
-                      boxShadow: "0 0 15px rgba(0, 0, 0, 0.2)" 
+                    whileHover={{
+                      scale: 1.02,
+                      boxShadow: "0 0 15px rgba(0, 0, 0, 0.2)"
                     }}
                     whileTap={{ scale: 0.98 }}
-                    className={`w-full flex items-center justify-start gap-3 px-3 py-2.5 text-sm font-medium rounded-[18px] transition-all duration-300 ${
-                      item.current
-                        ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-[0_2px_16px_0_rgba(96,165,250,0.3)]"
-                        : "bg-white/50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 border border-white/40 dark:border-gray-600/40 shadow-[0_2px_16px_0_rgba(96,165,250,0.08)] hover:bg-white/70 dark:hover:bg-gray-700/70"
-                    } before:absolute before:inset-0 before:rounded-[18px] before:bg-gradient-to-br before:from-blue-400/10 before:to-blue-600/5 before:pointer-events-none overflow-hidden relative`}
+                    className={`w-full flex items-center justify-start gap-3 px-3 py-2.5 text-sm font-medium rounded-[18px] transition-all duration-300 ${item.current
+                      ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-[0_2px_16px_0_rgba(96,165,250,0.3)]"
+                      : "bg-white/50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 border border-white/40 dark:border-gray-600/40 shadow-[0_2px_16px_0_rgba(96,165,250,0.08)] hover:bg-white/70 dark:hover:bg-gray-700/70"
+                      } before:absolute before:inset-0 before:rounded-[18px] before:bg-gradient-to-br before:from-blue-400/10 before:to-blue-600/5 before:pointer-events-none overflow-hidden relative`}
                     style={!item.current ? {
                       boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 3px rgba(0, 0, 0, 0.1)"
                     } : {}}
@@ -1022,7 +1037,7 @@ export default function DashboardLayout() {
               <User className="w-4 h-4" />
               Profile
             </motion.button>
-            
+
             <div className="flex items-center gap-2 mb-3 p-2 rounded-lg bg-white/30 dark:bg-gray-800/30 border border-white/20 dark:border-gray-700/20">
               <div className="w-6 h-6 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
                 {user?.full_name?.charAt(0) || 'U'}
@@ -1036,7 +1051,7 @@ export default function DashboardLayout() {
                 </p>
               </div>
             </div>
-            
+
             <motion.button
               onClick={handleLogout}
               whileHover={{ scale: 1.02 }}
@@ -1070,30 +1085,11 @@ export default function DashboardLayout() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" className="relative">
-                <Bell className="w-4 h-4" />
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-              </Button>
-
-              <Button
-                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                variant="ghost"
-                size="sm"
-                className="text-gray-700 dark:text-gray-300"
-              >
-                {theme === "light" ? (
-                  <Moon className="w-4 h-4" />
-                ) : (
-                  <Sun className="w-4 h-4" />
-                )}
-              </Button>
-            </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="p-3 lg:p-6 relative z-10 h-[calc(100vh-4rem)] overflow-hidden">
+        <main className="p-3 lg:p-6 relative z-10">
           <Outlet />
         </main>
       </div>

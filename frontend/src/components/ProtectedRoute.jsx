@@ -1,11 +1,12 @@
 // components/ProtectedRoute.jsx
 import { Navigate, useLocation } from 'react-router-dom';
+import authService from '@/services/authService';
 
 export default function ProtectedRoute({ children }) {
   const location = useLocation();
-  const token = localStorage.getItem('access_token');
+  const isAuthenticated = authService.isAuthenticated();
 
-  if (!token) {
+  if (!isAuthenticated) {
     // Redirect to login page with return url
     return <Navigate to="/login" state={{ from: location }} replace />;
   }

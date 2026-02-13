@@ -61,25 +61,25 @@ export function Header() {
             {/* Desktop Navigation - Hidden on mobile */}
             <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
               
-              {/* Theme Toggle Button */}
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                  className="w-8 h-8 lg:w-9 lg:h-9 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  {theme === "light" ? (
-                    <Moon className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
-                  ) : (
-                    <Sun className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
-                  )}
-                  <span className="sr-only">Toggle theme</span>
-                </Button>
-              </motion.div>
+              {/* Theme Toggle Button
+              // <motion.div
+              //   whileHover={{ scale: 1.1 }}
+              //   whileTap={{ scale: 0.95 }}
+              // >
+              //   <Button
+              //     variant="ghost"
+              //     size="icon"
+              //     onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              //     className="w-8 h-8 lg:w-9 lg:h-9 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              //   >
+              //     {theme === "light" ? (
+              //       <Moon className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+              //     ) : (
+              //       <Sun className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+              //     )}
+              //     <span className="sr-only">Toggle theme</span>
+              //   </Button>
+              // </motion.div> */}
 
               {/* Contact Us Link */}
               <motion.a

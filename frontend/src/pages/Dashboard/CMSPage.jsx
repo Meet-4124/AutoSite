@@ -25,7 +25,7 @@ import {
   Database,
   RefreshCw, // Fixed: Using RefreshCw instead of Sync
 //   Wordpress,
-  Chrome
+  // Chrome
 } from "lucide-react"
 import cmsData from "@/data/cmsData"
 

@@ -1,7 +1,6 @@
 // pages/Dashboard/IntegrityPage.jsx - INTEGRITY MONITORING DASHBOARD
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   Shield,
@@ -20,55 +19,128 @@ import {
   Zap,
   Activity,
   Eye,
-  FileText
+  FileText,
+  Play,
+  RefreshCw,
+  AlertCircle,
+  Globe
 } from "lucide-react"
-
-// 🔍 INTEGRITY DUMMY DATA - Easy to replace with API calls
-const integrityData = {
-  monitoredFeatures: [
-    { id: 1, name: "Broken Links", icon: Link, status: "active", lastCheck: "2025-08-21T01:30:00Z", issuesFound: 12 },
-    { id: 2, name: "Missing Alt Images", icon: Image, status: "active", lastCheck: "2025-08-21T01:15:00Z", issuesFound: 7 },
-    { id: 3, name: "JavaScript Errors", icon: Code, status: "active", lastCheck: "2025-08-21T01:45:00Z", issuesFound: 5 },
-    { id: 4, name: "Slow Loading Pages", icon: Zap, status: "active", lastCheck: "2025-08-21T01:20:00Z", issuesFound: 3 },
-    { id: 5, name: "SEO Meta Issues", icon: FileText, status: "active", lastCheck: "2025-08-21T01:10:00Z", issuesFound: 2 },
-    { id: 6, name: "Content Structure", icon: Eye, status: "pending", lastCheck: null, issuesFound: 0 }
-  ],
-  integrityStats: {
-    totalIssues: 29,
-    criticalIssues: 5,
-    brokenLinks: 12,
-    missingAlts: 7,
-    jsErrors: 5,
-    slowPages: 3,
-    seoIssues: 2,
-    lastScan: "2025-08-21T01:45:00Z",
-    nextScan: "2025-08-21T07:00:00Z"
-  },
-  scanLogs: [
-    { id: 1, type: "ERROR", message: "5 JavaScript errors detected on contact page - blocking form submission", timestamp: "2025-08-21T01:45:00Z", page: "/contact" },
-    { id: 2, type: "WARNING", message: "12 broken links found across homepage and product pages", timestamp: "2025-08-21T01:30:00Z", page: "/homepage, /products" },
-    { id: 3, type: "INFO", message: "Daily integrity scan completed successfully", timestamp: "2025-08-21T01:00:00Z", page: "All pages" },
-    { id: 4, type: "WARNING", message: "7 images missing alt attributes affecting accessibility", timestamp: "2025-08-21T00:45:00Z", page: "/gallery" },
-    { id: 5, type: "ERROR", message: "Critical loading performance issues detected on checkout page", timestamp: "2025-08-21T00:30:00Z", page: "/checkout" },
-    { id: 6, type: "INFO", message: "SEO meta description optimization completed", timestamp: "2025-08-21T00:15:00Z", page: "/blog" },
-    { id: 7, type: "WARNING", message: "Content structure validation flagged heading hierarchy issues", timestamp: "2025-08-21T00:00:00Z", page: "/about" }
-  ]
-}
+import sentinelService from "@/services/sentinelService"
 
 export default function IntegrityPage() {
+  const [websites, setWebsites] = useState([])
+  const [selectedWebsite, setSelectedWebsite] = useState(null)
+  const [integrityData, setIntegrityData] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [error, setError] = useState(null)
   const [selectedTimeframe, setSelectedTimeframe] = useState("7d")
+const [selectedFeature, setSelectedFeature] = useState(null);
+
+  // 🔄 PRODUCTION: Real API integration
+  useEffect(() => {
+    fetchWebsites()
+  }, [])
+
+  useEffect(() => {
+    if (selectedWebsite) {
+      fetchIntegrityData(selectedWebsite.id)
+    }
+  }, [selectedWebsite])
+
+  const fetchWebsites = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      // Check authentication first
+      if (!sentinelService.isAuthenticated()) {
+        setError('Please login to access Integrity features')
+        setWebsites([])
+        return
+      }
+
+      const data = await sentinelService.getWebsites()
+      // Ensure data is always an array
+      const websitesArray = Array.isArray(data) ? data : []
+      setWebsites(websitesArray)
+
+      if (websitesArray.length > 0) {
+        setSelectedWebsite(websitesArray[0])
+      } else {
+        // No websites available - this might be normal for new users
+        console.log('No websites found - user may need to add websites first')
+      }
+    } catch (error) {
+      console.error('Failed to fetch websites:', error)
+
+      if (error.message.includes('Authentication expired') || error.message.includes('No access token found')) {
+        setError('Authentication expired. Please login again.')
+      } else {
+        setError('Failed to fetch websites. Please try again.')
+      }
+
+      // Ensure websites is always an array even on error
+      setWebsites([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchIntegrityData = async (websiteId) => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      const data = await sentinelService.getIntegrityData(websiteId)
+      setIntegrityData(data)
+    } catch (error) {
+      console.error('Failed to fetch integrity data:', error)
+      setError('Failed to fetch integrity data')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleStartScan = async () => {
+    if (!selectedWebsite) return
+
+    try {
+      setScanning(true)
+      setError(null)
+
+      const result = await sentinelService.startWebsiteCrawl(selectedWebsite.id)
+      console.log('Integrity scan initiated:', result)
+
+      // Show success message
+      alert('Integrity scan initiated successfully! Check logs for progress.')
+
+      // Refresh data after a delay to show updated status
+      setTimeout(() => {
+        fetchIntegrityData(selectedWebsite.id)
+      }, 5000)
+
+    } catch (error) {
+      console.error('Failed to start integrity scan:', error)
+      setError('Failed to start integrity scan')
+    } finally {
+      setScanning(false)
+    }
+  }
 
   // Helper functions
   const getStatusColor = (status) => {
+    if (!status) return 'text-gray-400'
     switch (status) {
       case 'active': return 'text-green-400'
-      case 'pending': return 'text-yellow-400'  
+      case 'pending': return 'text-yellow-400'
       case 'error': return 'text-red-400'
       default: return 'text-gray-400'
     }
   }
 
   const getStatusIcon = (status) => {
+    if (!status) return <Minus className="w-4 h-4" />
     switch (status) {
       case 'active': return <CheckCircle className="w-4 h-4" />
       case 'pending': return <Clock className="w-4 h-4" />
@@ -78,6 +150,7 @@ export default function IntegrityPage() {
   }
 
   const getLogTypeColor = (type) => {
+    if (!type) return 'text-gray-400'
     switch (type) {
       case 'ERROR': return 'text-red-400'
       case 'WARNING': return 'text-yellow-400'
@@ -86,7 +159,113 @@ export default function IntegrityPage() {
     }
   }
 
+  // ✨ NEW: Component to display details for the selected feature
+const FeatureDetails = ({ selectedFeature, integrityData, onClose }) => {
+  if (!selectedFeature || !integrityData) {
+    return (
+      <div className="text-center py-20">
+        <Eye className="w-12 h-12 mx-auto mb-3 text-slate-400" />
+        <p className="text-lg font-medium text-white">View Issue Details</p>
+        <p className="text-sm text-slate-400">Click on an issue card above to see a detailed list.</p>
+      </div>
+    );
+  }
+
+  const getSafeArray = (value) => (Array.isArray(value) ? value : []);
+
+  const renderContent = () => {
+    switch (selectedFeature) {
+      case 'FAULTY_LINKS':
+        const brokenLinks = getSafeArray(integrityData.broken_links);
+        const missingLinks = getSafeArray(integrityData.missing_links);
+        const allLinkIssues = [...brokenLinks, ...missingLinks];
+        console.log('All Link Issues:', allLinkIssues);
+        return {
+          title: "Faulty Links Details",
+          icon: <Link className="w-5 h-5 mr-2 text-red-400" />,
+          data: allLinkIssues,
+          renderItem: (item, index) => (
+            
+            <div key={index} className="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded-lg bg-slate-700/40 border border-slate-600/30">
+              <div className="flex-2 ">
+                <div><span className=" mr-2 text-md rounded-sm bg-red-100 text-red-800">{item.status_code === null ? 'Missing Link' :'Broken Link'}</span></div>
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm text-white hover:text-blue-400 break-all">{item.url}</a>
+                <p className="text-xs">Status : {item.status_code || 'Null' } </p>
+              </div>
+            </div>
+          )
+        };
+      case 'MISSING_ALT_TEXTS':
+        return {
+          title: "Missing Alt Texts Details",
+          icon: <FileText className="w-5 h-5 mr-2 text-yellow-400" />,
+          data: getSafeArray(integrityData.missing_alt_texts),
+          
+          renderItem: (item, index) => (
+            <div key={index} className="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded-lg bg-slate-700/40 border border-slate-600/30">
+              <div className="flex-1">
+                <p className="text-xs text-slate-400">Page URL</p>
+                <a href={selectedWebsite.url} target="_blank" rel="noopener noreferrer" className="text-sm text-white hover:text-blue-400 break-all">{selectedWebsite.url}</a>
+              </div>
+              <div className="flex-1">
+                <p className="text-xs text-slate-400">Missing Text In</p>
+                <p className="text-sm text-yellow-400 break-all">{item.src}</p>
+              </div>
+            </div>
+          )
+        };
+      case 'MISSING_IMAGES':
+        return {
+          title: "Missing Images Details",
+          icon: <Image className="w-5 h-5 mr-2 text-orange-400" />,
+          data: getSafeArray(integrityData.missing_images),
+          renderItem: (item, index) => (
+            <div key={index} className="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded-lg bg-slate-700/40 border border-slate-600/30">
+               <div className="flex-1">
+                <p className="text-xs text-slate-400">Page URL</p>
+                <a href={selectedWebsite.url} target="_blank" rel="noopener noreferrer" className="text-sm text-white hover:text-blue-400 break-all">{selectedWebsite.url}</a>
+              </div>
+              <div className="flex-1">
+                <p className="text-xs text-slate-400">Missing Image Source</p>
+                <p className="text-sm text-orange-400 break-all">{item.src}</p>
+              </div>
+            </div>
+          )
+        };
+      default:
+        return { title: 'Details', data: [], renderItem: () => null };
+    }
+  };
+
+  const { title, icon, data, renderItem } = renderContent();
+
+  return (
+    <div className="relative z-10">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center">
+            {icon}
+            <h3 className="text-xl font-bold text-white">{title} ({data.length})</h3>
+        </div>
+        <button onClick={onClose} className="p-1 rounded-full text-slate-400 hover:bg-slate-700/50 hover:text-white transition-colors">
+            <Plus className="w-5 h-5 rotate-45" />
+        </button>
+      </div>
+      {data.length > 0 ? (
+        <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
+            {data.map(renderItem)}
+        </div>
+      ) : (
+        <div className="text-center py-8 text-slate-400">
+            <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
+            No issues of this type were found.
+        </div>
+      )}
+    </div>
+  );
+};
+
   const getLogIcon = (type) => {
+    if (!type) return <Clock className="w-4 h-4 text-gray-400" />
     switch (type) {
       case 'ERROR': return <AlertTriangle className="w-4 h-4 text-red-400" />
       case 'WARNING': return <AlertTriangle className="w-4 h-4 text-yellow-400" />
@@ -96,14 +275,100 @@ export default function IntegrityPage() {
   }
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString()
+    if (!dateString) return 'Never'
+    try {
+      return new Date(dateString).toLocaleString()
+    } catch (error) {
+      console.error('Error formatting date:', error)
+      return 'Invalid Date'
+    }
   }
 
-  const getIssuesSeverity = (count) => {
-    if (count >= 10) return { color: 'text-red-400', bg: 'bg-red-500/20' }
-    if (count >= 5) return { color: 'text-yellow-400', bg: 'bg-yellow-500/20' }
-    if (count > 0) return { color: 'text-orange-400', bg: 'bg-orange-500/20' }
-    return { color: 'text-green-400', bg: 'bg-green-500/20' }
+  // Safe data access helpers
+  const getSafeNumber = (value, defaultValue = 0) => {
+    const num = Number(value)
+    return isNaN(num) ? defaultValue : num
+  }
+
+  const getSafeString = (value, defaultValue = '') => {
+    return value && typeof value === 'string' ? value : defaultValue
+  }
+
+  const getSafeArray = (value, defaultValue = []) => {
+    return Array.isArray(value) ? value : defaultValue
+  }
+
+  // Calculate integrity statistics
+  const getIntegrityStats = () => {
+    if (!integrityData) return null
+
+    return {
+      totalIssues: getSafeNumber(integrityData.broken_links_count) +
+        getSafeNumber(integrityData.missing_images_count) +
+        getSafeNumber(integrityData.missing_alt_texts_count)+getSafeNumber(integrityData.missing_links_count),
+      criticalIssues: getSafeNumber(integrityData.broken_links_count)+getSafeNumber(integrityData.missing_links_count),
+      brokenLinks: getSafeArray(integrityData.broken_links_count),
+      missingAltsCount: getSafeNumber(integrityData.missing_alt_texts_count),
+      missingAlts: getSafeArray(integrityData.missing_alt_texts),
+      missingImagesCount: getSafeNumber(integrityData.missing_images_count),
+      missingImages: getSafeArray(integrityData.missing_images),
+      missingLinks: getSafeArray(integrityData.missing_links_count),
+      lastScan: integrityData.last_scanned_at,
+      nextScan: sentinelService.calculateNextScanTime(integrityData.last_scanned_at)
+    }
+  }
+
+  // Generate scan logs from integrity data
+  const getScanLogs = () => {
+    if (!integrityData) return []
+
+    const logs = []
+
+    // Add broken links log
+    if (getSafeNumber(integrityData.broken_links_count) > 0) {
+      logs.push({
+        id: 1,
+        type: "ERROR",
+        message: `${getSafeNumber(integrityData.broken_links_count)} broken links found across the website`,
+        timestamp: integrityData.last_scanned_at,
+        page: "All pages"
+      })
+    }
+
+    // Add missing images log
+    if (getSafeNumber(integrityData.missing_images_count) > 0) {
+      logs.push({
+        id: 2,
+        type: "WARNING",
+        message: `${getSafeNumber(integrityData.missing_images_count)} images missing alt attributes affecting accessibility`,
+        timestamp: integrityData.last_scanned_at,
+        page: "All pages"
+      })
+    }
+
+    // Add missing alt text log
+    if (getSafeNumber(integrityData.missing_alt_texts_count) > 0) {
+      logs.push({
+        id: 3,
+        type: "WARNING",
+        message: `${getSafeNumber(integrityData.missing_alt_texts_count)} images missing alt text affecting SEO and accessibility`,
+        timestamp: integrityData.last_scanned_at,
+        page: "All pages"
+      })
+    }
+
+    // Add success log if no issues
+    if (logs.length === 0) {
+      logs.push({
+        id: 4,
+        type: "INFO",
+        message: "Daily integrity scan completed successfully - no issues detected",
+        timestamp: integrityData.last_scanned_at,
+        page: "All pages"
+      })
+    }
+
+    return logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
   }
 
   // Animation variants
@@ -129,6 +394,34 @@ export default function IntegrityPage() {
     },
   }
 
+  if (loading && !integrityData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="w-8 h-8 animate-spin text-blue-500" />
+        <span className="ml-2 text-gray-600">Loading integrity data...</span>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <AlertCircle className="w-8 h-8 text-red-500" />
+        <span className="ml-2 text-red-600">{error}</span>
+        <Button
+          onClick={() => fetchWebsites()}
+          className="ml-4"
+          variant="outline"
+        >
+          Retry
+        </Button>
+      </div>
+    )
+  }
+
+  const integrityStats = getIntegrityStats()
+  const scanLogs = getScanLogs()
+
   return (
     <motion.div
       variants={containerVariants}
@@ -136,23 +429,75 @@ export default function IntegrityPage() {
       animate="visible"
       className="space-y-6"
     >
+      {/* Header */}
+      <motion.div variants={itemVariants} className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Integrity Monitoring</h1>
+          <p className="text-gray-600 dark:text-gray-400">Monitor website integrity, broken links, and accessibility issues</p>
+        </div>
 
+        {/* Website Selector and Actions */}
+        <div className="flex items-center space-x-4">
+          <select
+            value={selectedWebsite?.id || ''}
+            onChange={(e) => {
+              const website = websites.find(w => w.id === parseInt(e.target.value))
+              setSelectedWebsite(website)
+            }}
+            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+            disabled={websites.length === 0}
+          >
+            {websites.length === 0 ? (
+              <option value="">No websites available</option>
+            ) : (
+              websites.map(website => (
+                <option key={website.id} value={website.id}>
+                  {getSafeString(website.name, 'Unnamed Website')}
+                </option>
+              ))
+            )}
+          </select>
 
-      {/* Same 4-Card Layout as Dashboard */}
-      <motion.div 
-        variants={containerVariants}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6"
-      >
-        {/* Card 1: Monitored Features List */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ 
-            scale: 1.02,
-            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
-          }}
-          className="md:col-span-2 lg:col-span-1 lg:row-span-2 max-w-[21rem] mx-auto lg:mx-0"
-        >
-          <div className="relative p-6 rounded-[30px] h-[625px] w-full max-w-[450px] mx-auto
+          <motion.button
+            onClick={handleStartScan}
+            disabled={scanning || !selectedWebsite || websites.length === 0}
+            whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(59, 130, 246, 0.4)" }}
+            whileTap={{ scale: 0.95 }}
+            className="
+              py-2 px-4 
+              bg-gradient-to-r from-blue-600 to-blue-700 
+              hover:from-blue-700 hover:to-blue-800 
+              text-white font-semibold rounded-xl 
+              border border-blue-500/30
+              transition-all duration-300 
+              shadow-lg shadow-blue-500/25
+              flex items-center gap-2
+              disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {scanning ? (
+              <>
+                <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                Scanning...
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4 mr-2" />
+                Start Integrity Scan
+              </>
+            )}
+          </motion.button>
+        </div>
+      </motion.div>
+
+      {/* Show message if no websites available */}
+      {websites.length === 0 && !loading && (
+        <motion.div variants={itemVariants}>
+          <motion.div
+            whileHover={{
+              scale: 1.005,
+              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+            }}
+            className="relative p-8 rounded-[30px] w-full text-center
                 backdrop-blur-[25px] saturate-[180%]
                 bg-gradient-to-br from-white/15 via-white/10 to-white/5
                 dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
@@ -166,93 +511,216 @@ export default function IntegrityPage() {
                 before:opacity-50
                 after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
                 after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
-                overflow-hidden group">
-            
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-400/5 to-transparent pointer-events-none" />
-            
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-white">Monitored Features</h3>
-                <span className="bg-blue-500/20 text-blue-300 text-xs px-3 py-1 rounded-full border border-blue-500/30">
-                  {integrityData.monitoredFeatures.length}
-                </span>
-              </div>
-              
-              <div className="flex-1 space-y-3 overflow-y-auto scrollbar-hide">
-                {integrityData.monitoredFeatures.map((feature) => {
-                  const IconComponent = feature.icon
-                  const severity = getIssuesSeverity(feature.issuesFound)
-                  
-                  return (
-                    <motion.div
-                      key={feature.id}
-                      whileHover={{ scale: 1.02 }}
-                      className="p-4 rounded-xl bg-slate-700/40 border border-slate-600/30 backdrop-blur-sm"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1 min-w-0 pr-2">
-                          <div className="flex items-center gap-2 mb-1">
-                            <IconComponent className="w-4 h-4 text-blue-400" />
-                            <h4 className="font-semibold text-white truncate text-sm">
-                              {feature.name}
-                            </h4>
-                            <div className={`${getStatusColor(feature.status)}`}>
-                              {getStatusIcon(feature.status)}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className={`text-xs font-medium px-2 py-1 rounded-full ${severity.bg} ${severity.color}`}>
-                              {feature.issuesFound} issues
-                            </span>
-                          </div>
-                          {feature.lastCheck && (
-                            <p className="text-xs text-slate-500 truncate">
-                              Last check: {formatDate(feature.lastCheck)}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex gap-1">
-                          <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-slate-400 hover:text-white">
-                            <Settings className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )
-                })}
-              </div>
-
-              <motion.button 
+              overflow-hidden group"
+          >
+            <Globe className="w-12 h-12 mx-auto mb-3 text-slate-400" />
+            <p className="text-lg font-medium text-white mb-2">No websites available</p>
+            <p className="text-sm text-slate-400 mb-4">
+              {error ? error : 'You need to have websites set up to monitor their integrity. This is normal for new users.'}
+            </p>
+            <div className="flex gap-3 justify-center">
+              <motion.button
+                onClick={fetchWebsites}
                 whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(59, 130, 246, 0.4)" }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => console.log('Add new feature')}
                 className="
-                  w-full mt-6 py-3 px-6 
+                  py-2 px-4 
                   bg-gradient-to-r from-blue-600 to-blue-700 
                   hover:from-blue-700 hover:to-blue-800 
-                  text-white font-semibold rounded-2xl 
+                  text-white font-semibold rounded-xl 
                   border border-blue-500/30
                   transition-all duration-300 
                   shadow-lg shadow-blue-500/25
-                  flex items-center justify-center gap-2"
+                  flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
-                ADD FEATURE
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Refresh Websites
               </motion.button>
+              {!error && (
+                <motion.button
+                  onClick={() => window.location.href = '/dashboard/websites'}
+                  whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(34, 197, 94, 0.4)" }}
+                  whileTap={{ scale: 0.95 }}
+                  className="
+                    py-2 px-4 
+                    bg-gradient-to-r from-green-600 to-green-700 
+                    hover:from-green-700 hover:to-green-800 
+                    text-white font-semibold rounded-xl 
+                    border border-green-500/30
+                    transition-all duration-300 
+                    shadow-lg shadow-green-500/25
+                    flex items-center gap-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Website
+                </motion.button>
+              )}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
+      )}
 
-        {/* Card 2: Integrity Statistics */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ 
-            scale: 1.02,
-            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
-          }}
-          className="md:col-span-1 lg:col-span-1"
-        >
-          <div className="relative p-6 rounded-[30px] h-[320px] w-full max-w-[420px] mx-auto
+      {selectedWebsite && integrityData && (
+        <>
+          {/* Integrity Statistics */}
+          <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <motion.div
+              whileHover={{
+                scale: 1.02,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              className="relative p-6 rounded-3xl h-[200px] w-full"
+            >
+              <div className="absolute inset-0  pointer-events-none rounded-3xl
+              backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group" />
+              <div className="relative z-10 h-full flex flex-col">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-white">Total Issues</h3>
+                  <AlertTriangle className="h-5 w-5 text-red-400" />
+                </div>
+                <div className="text-3xl font-bold text-red-400 mb-2">
+                  {integrityStats.totalIssues}
+                </div>
+                <p className="text-xs text-slate-400">
+                  Issues detected
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              whileHover={{
+                scale: 1.02,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              onClick={() => setSelectedFeature('FAULTY_LINKS')}
+              className="relative p-6 rounded-3xl h-[200px] w-full cursor-pointer transition-all duration-300 ${selectedFeature === 'FAULTY_LINKS' ? 'ring-2 ring-blue-500' : ''}"
+            >
+              <div className="absolute inset-0  pointer-events-none rounded-3xl
+              backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group" />
+              <div className="relative z-10 h-full flex flex-col">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-white">Faulty Links</h3>
+                  <AlertTriangle className="h-5 w-5 text-red-400" />
+                </div>
+                <div className="text-3xl font-bold text-red-400 mb-2">
+                  {integrityStats.criticalIssues}
+                </div>
+                <p className="text-xs text-slate-400">
+                  Link issues
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              whileHover={{
+                scale: 1.02,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              onClick={() => setSelectedFeature('MISSING_ALT_TEXTS')}
+              className="relative p-6 rounded-3xl h-[200px] w-full cursor-pointer transition-all duration-300 ${selectedFeature === 'MISSING_ALT_TEXTS' ? 'ring-2 ring-yellow-500' : ''}"
+            >
+              <div className="absolute inset-0  pointer-events-none rounded-3xl
+              backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group" />
+              <div className="relative z-10 h-full flex flex-col">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-white">Missing Alt Text</h3>
+                  <Image className="h-5 w-5 text-yellow-400" />
+                </div>
+                <div className="text-3xl font-bold text-yellow-400 mb-2">
+                  {integrityStats.missingAltsCount}
+                </div>
+                <p className="text-xs text-slate-400">
+                  Accessibility issues
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              whileHover={{
+                scale: 1.02,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              onClick={() => setSelectedFeature('MISSING_IMAGES')}
+              className="relative p-6 rounded-3xl h-[200px] w-full cursor-pointer transition-all duration-300 ${selectedFeature === 'MISSING_IMAGES' ? 'ring-2 ring-orange-500' : ''}"
+            >
+              <div className="absolute inset-0  pointer-events-none rounded-3xl
+              backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group" />
+              <div className="relative z-10 h-full flex flex-col">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-white">Missing Images</h3>
+                  <Image className="h-5 w-5 text-orange-400" />
+                </div>
+                <div className="text-3xl font-bold text-orange-400 mb-2">
+                  {integrityStats.missingImagesCount}
+                </div>
+                <p className="text-xs text-slate-400">
+                  Image issues
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Monitored Features */}
+          <motion.div variants={itemVariants}>
+            <motion.div
+            
+              whileHover={{
+                scale: 1.005,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              className="relative p-6 rounded-3xl w-full h-[300px] scroll-hidden
                 backdrop-blur-[25px] saturate-[180%]
                 bg-gradient-to-br from-white/15 via-white/10 to-white/5
                 dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
@@ -266,69 +734,27 @@ export default function IntegrityPage() {
                 before:opacity-50
                 after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
                 after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
-                overflow-hidden group">
-            
-            <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent pointer-events-none" />
-            
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="flex items-center gap-2 mb-4">
-                <AlertTriangle className="w-5 h-5 text-orange-400" />
-                <h3 className="text-xl font-bold text-white">Issues Found</h3>
-              </div>
+                overflow-hidden group"
+            >
+              <FeatureDetails 
+                selectedFeature={selectedFeature} 
+                integrityData={integrityData}
+                onClose={() => setSelectedFeature(null)} 
+              />
+            </motion.div>
+          </motion.div> 
 
-              <div className="space-y-3 flex-1">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="text-center p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
-                    <div className="text-2xl font-bold text-red-400">{integrityData.integrityStats.totalIssues}</div>
-                    <div className="text-xs text-slate-400">Total Issues</div>
-                  </div>
-                  <div className="text-center p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
-                    <div className="text-2xl font-bold text-orange-400">{integrityData.integrityStats.criticalIssues}</div>
-                    <div className="text-xs text-slate-400">Critical</div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-slate-400">Broken Links</span>
-                    <span className="text-xs font-medium text-red-400">{integrityData.integrityStats.brokenLinks}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-slate-400">Missing Alt Tags</span>
-                    <span className="text-xs font-medium text-yellow-400">{integrityData.integrityStats.missingAlts}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-slate-400">JS Errors</span>
-                    <span className="text-xs font-medium text-red-400">{integrityData.integrityStats.jsErrors}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-slate-400">Slow Pages</span>
-                    <span className="text-xs font-medium text-orange-400">{integrityData.integrityStats.slowPages}</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-600/30">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-400">Next Scan</span>
-                    <span className="text-white">{formatDate(integrityData.integrityStats.nextScan)}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Card 3: Integrity Graphs */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ 
-            scale: 1.01,
-            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
-          }}
-          className="md:col-span-2 lg:col-span-3"
-        >
-          <div className="relative p-6 rounded-[30px] h-[320px] w-full max-w-[760px] mx-auto
-                backdrop-blur-[25px] saturate-[180%]
+          {/* Scan Logs */}
+          <motion.div variants={itemVariants}>
+            <motion.div
+              whileHover={{
+                scale: 1.005,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              className="relative p-6 rounded-3xl w-full"
+            >
+              <div className="absolute inset-0  pointer-events-none rounded-3xl
+              backdrop-blur-[25px] saturate-[180%]
                 bg-gradient-to-br from-white/15 via-white/10 to-white/5
                 dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
                 border-[0.5px] border-white/30 dark:border-gray-700/30
@@ -341,143 +767,108 @@ export default function IntegrityPage() {
                 before:opacity-50
                 after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
                 after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
-                overflow-hidden group">
-            
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent pointer-events-none" />
-            
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="flex items-center gap-2 mb-4">
-                <Activity className="w-5 h-5 text-purple-400" />
-                <h3 className="text-xl font-bold text-white">Integrity Trends</h3>
-              </div>
-
-              <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="space-y-4">
-                  <select
-                    value={selectedTimeframe}
-                    onChange={(e) => setSelectedTimeframe(e.target.value)}
-                    className="w-full p-2 text-sm rounded-xl bg-slate-700/50 border border-slate-600/30 text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  >
-                    <option value="24h">Last 24 Hours</option>
-                    <option value="7d">Last 7 Days</option>
-                    <option value="30d">Last 30 Days</option>
-                    <option value="90d">Last 90 Days</option>
-                  </select>
-
-                  <div className="text-center">
-                    <div className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-purple-500/20 border border-slate-600/30">
-                      <span className="text-3xl font-bold text-purple-400">
-                        {integrityData.integrityStats.totalIssues}
-                      </span>
-                      <TrendingUp className="w-4 h-4 text-red-400" />
-                    </div>
-                    <p className="text-sm text-slate-400 mt-2">Issues Detected</p>
-                  </div>
+                overflow-hidden group" />
+              <div className="relative z-10">
+                <div className="flex items-center mb-4">
+                  <Activity className="w-5 h-5 mr-2 text-purple-400" />
+                  <h3 className="text-xl font-bold text-white">Scan Logs</h3>
                 </div>
-
-                <div className="space-y-3">
-                  <div className="p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-400">Trend</span>
-                      <span className="text-sm font-medium text-red-400">↑ 15%</span>
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-400">Fixed Issues</span>
-                      <span className="text-sm font-medium text-green-400">23</span>
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-400">New Issues</span>
-                      <span className="text-sm font-medium text-red-400">8</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-slate-700/20 border border-slate-600/30 rounded-xl p-4 flex items-center justify-center">
-                  <div className="text-center">
-                    <Activity className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                    <p className="text-sm text-slate-400">Integrity Trend Chart</p>
-                    <p className="text-xs text-slate-500 mt-1">Coming Soon</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Card 4: Scan Logs */}
-        <motion.div 
-          variants={itemVariants}
-          whileHover={{ 
-            scale: 1.005,
-            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
-          }}
-          className="md:col-span-2 lg:col-span-4"
-        >
-          <div className="relative p-6 rounded-[30px] h-[280px] w-full max-w-[1000px] mx-auto
-                backdrop-blur-[25px] saturate-[180%]
-                bg-gradient-to-br from-white/15 via-white/10 to-white/5
-                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
-                border-[0.5px] border-white/30 dark:border-gray-700/30
-                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
-                transition-all duration-500 ease-out
-                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
-                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
-                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
-                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
-                before:opacity-50
-                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
-                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
-                overflow-hidden group">
-            
-            <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-transparent pointer-events-none" />
-            
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="flex items-center gap-2 mb-4">
-                <FileText className="w-5 h-5 text-green-400" />
-                <h3 className="text-xl font-bold text-white">Scan Logs</h3>
-              </div>
-
-              <div className="flex-1 overflow-y-auto scrollbar-hide">
-                <div className="space-y-3">
-                  {integrityData.scanLogs.map((log) => (
-                    <motion.div
-                      key={log.id}
-                      whileHover={{ scale: 1.01 }}
-                      className="flex items-start gap-3 p-3 rounded-xl bg-slate-700/40 border border-slate-600/30"
-                    >
-                      <div className="mt-0.5">
-                        {getLogIcon(log.type)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                            log.type === 'ERROR' ? 'bg-red-500/20 text-red-400' :
-                            log.type === 'WARNING' ? 'bg-yellow-500/20 text-yellow-400' :
-                            'bg-green-500/20 text-green-400'
-                          }`}>
-                            {log.type}
-                          </span>
-                          <span className="text-xs text-slate-500">{log.page}</span>
+                {scanLogs.length > 0 ? (
+                  <div className="space-y-3">
+                    {scanLogs.map((log) => (
+                      <div key={log.id} className="flex items-start gap-3 p-3 rounded-xl bg-slate-700/40 border border-slate-600/30">
+                        <div className="mt-0.5">
+                          {getLogIcon(log.type)}
                         </div>
-                        <p className="text-sm text-white mb-1">
-                          {log.message}
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          {formatDate(log.timestamp)}
-                        </p>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`px-2 py-1 rounded text-xs font-medium ${log.type === 'ERROR' ? 'bg-red-100 text-red-800' :
+                              log.type === 'WARNING' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-green-100 text-green-800'
+                              }`}>
+                              {log.type}
+                            </span>
+                            <span className="text-xs text-slate-400">{log.page}</span>
+                          </div>
+                          <p className="text-sm text-white mb-1">
+                            {log.message}
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            {formatDate(log.timestamp)}
+                          </p>
+                        </div>
                       </div>
-                    </motion.div>
-                  ))}
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-slate-400">
+                    No scan logs available
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Next Scan Information */}
+          <motion.div variants={itemVariants}>
+            <motion.div
+              whileHover={{
+                scale: 1.005,
+                boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)"
+              }}
+              className="relative p-6 rounded-3xl w-full"
+            >
+              <div className="absolute inset-0 pointer-events-none rounded-3xl
+              backdrop-blur-[25px] saturate-[180%]
+                bg-gradient-to-br from-white/15 via-white/10 to-white/5
+                dark:from-gray-800/20 dark:via-gray-900/15 dark:to-black/10
+                border-[0.5px] border-white/30 dark:border-gray-700/30
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.2),0_8px_32px_rgba(31,38,135,0.2)]
+                transition-all duration-500 ease-out
+                hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.3),0_16px_48px_rgba(31,38,135,0.4)]
+                hover:bg-gradient-to-br hover:from-white/20 hover:via-white/15 hover:to-white/10
+                before:absolute before:inset-0 before:rounded-[30px] before:pointer-events-none
+                before:bg-gradient-to-b before:from-white/20 before:via-transparent before:to-transparent
+                before:opacity-50
+                after:absolute after:inset-[1px] after:rounded-[29px] after:pointer-events-none
+                after:bg-gradient-to-b after:from-white/10 after:to-transparent after:opacity-30
+                overflow-hidden group" />
+              <div className="relative z-10">
+                <div className="flex items-center mb-4">
+                  <Clock className="w-5 h-5 mr-2 text-indigo-400" />
+                  <h3 className="text-xl font-bold text-white">Scan Schedule</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-medium mb-2 text-white">Last Scan</h4>
+                    <p className="text-sm text-slate-400">
+                      {formatDate(integrityStats.lastScan)}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-medium mb-2 text-white">Next Scheduled Scan</h4>
+                    <p className="text-sm text-slate-400">
+                      {formatDate(integrityStats.nextScan)}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
+            </motion.div>
+          </motion.div>
+        </>
+      )}
+      <style>
+        {`
+          .scroll-hidden {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+            overflow-y: scroll;
+          }
+          .scroll-hidden::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Edge */
+          }
+        `}
+      </style>
     </motion.div>
   )
 }

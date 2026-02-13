@@ -1,5 +1,5 @@
 // pages/Dashboard/ProfilePage.jsx - FIXED EDGE ISSUES
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
@@ -18,35 +18,96 @@ import {
   X,
   Check
 } from "lucide-react"
+import organizationService from "@/services/organizationService"
 
 export default function ProfilePage() {
   const navigate = useNavigate()
   const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(false)
-  
+  const [orgLoading, setOrgLoading] = useState(false)
+  const [orgError, setOrgError] = useState("")
+  const [organization, setOrganization] = useState(null)
+
   // User data - replace with real API call
   const [user, setUser] = useState(() => {
     const storedUser = localStorage.getItem('user')
     return storedUser ? JSON.parse(storedUser) : {
       id: 1,
-      email: "developer@autosite.com",
-      full_name: "Frontend Developer",
+      email: "user@example.com",
+      full_name: "John Doe",
+      is_verified: true,
       organization_role: "admin",
-      organization_name: "AutoSite Development",
-      avatar_url: null,
-      created_at: "2023-01-15T10:30:00Z",
-      last_login: "2025-08-21T01:00:00Z",
-      phone: "+1 (555) 123-4567",
-      timezone: "Asia/Kolkata",
-      two_factor_enabled: true
+      two_factor_enabled: false,
+      login_notifications: true,
+      last_login: new Date().toISOString()
     }
   })
+
+  // Load organization data
+  useEffect(() => {
+    const loadOrganization = async () => {
+      try {
+        const orgData = await organizationService.getOrganization()
+        if (orgData) {
+          setOrganization(orgData)
+          setOrgError("")
+        } else {
+          setOrganization({ name: "Demo Organization", slug: "demo-org" })
+          setOrgError("")
+        }
+      } catch (err) {
+        setOrganization({ name: "Demo Organization", slug: "demo-org" })
+        setOrgError("")
+      }
+    }
+    loadOrganization()
+  }, [])
+
+  const handleOrganizationNameChange = (e) => {
+    setOrganization(prev => ({
+      ...prev,
+      name: e.target.value
+    }))
+  }
+
+  const updateOrganizationName = async () => {
+    if (!organization?.name?.trim()) return
+    try {
+      const updated = await organizationService.updateOrganization({ name: organization.name.trim() })
+      setOrganization(updated)
+      setOrgError("")
+    } catch (err) {
+      setOrgError("Failed to update organization name. This feature may not be available yet.")
+    }
+  }
 
   const [editForm, setEditForm] = useState({
     full_name: user.full_name,
     phone: user.phone,
-    timezone: user.timezone
+    timezone: user.timezone,
+    organization_name: user.organization_name,
   })
+
+  // Fetch organization details on mount
+  useEffect(() => {
+    const fetchOrg = async () => {
+      try {
+        setOrgLoading(true)
+        setOrgError("")
+        const data = await organizationService.getOrganization()
+        setOrganization(data)
+        // Sync organization name into editForm if available
+        if (data?.name) {
+          setEditForm(prev => ({ ...prev, organization_name: data.name }))
+        }
+      } catch (err) {
+        setOrgError(err.message || "Failed to load organization")
+      } finally {
+        setOrgLoading(false)
+      }
+    }
+    fetchOrg()
+  }, [])
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -59,8 +120,8 @@ export default function ProfilePage() {
   const updateProfile = async () => {
     try {
       setLoading(true)
-      // TODO: Replace with real API call
-      const updatedUser = { ...user, ...editForm }
+      // TODO: Replace with real API call for user profile
+      const updatedUser = { ...user, full_name: editForm.full_name, phone: editForm.phone, timezone: editForm.timezone }
       setUser(updatedUser)
       localStorage.setItem('user', JSON.stringify(updatedUser))
       setIsEditing(false)
@@ -75,7 +136,8 @@ export default function ProfilePage() {
     setEditForm({
       full_name: user.full_name,
       phone: user.phone,
-      timezone: user.timezone
+      timezone: user.timezone,
+      organization_name: organization?.name || user.organization_name,
     })
     setIsEditing(false)
   }
@@ -101,11 +163,11 @@ export default function ProfilePage() {
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-blue-900/40 to-indigo-900/60"></div>
         <motion.div
-          animate={{ 
+          animate={{
             rotate: [0, 360],
             scale: [1, 1.1, 1],
           }}
-          transition={{ 
+          transition={{
             duration: 20,
             repeat: Infinity,
             ease: "linear"
@@ -113,11 +175,11 @@ export default function ProfilePage() {
           className="absolute top-1/4 right-1/4 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"
         />
         <motion.div
-          animate={{ 
+          animate={{
             rotate: [360, 0],
             scale: [1, 1.2, 1],
           }}
-          transition={{ 
+          transition={{
             duration: 25,
             repeat: Infinity,
             ease: "linear"
@@ -128,7 +190,7 @@ export default function ProfilePage() {
 
       <div className="relative z-10 w-full max-w-6xl mx-auto p-6">
         {/* Header */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8 text-center"
@@ -142,9 +204,9 @@ export default function ProfilePage() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* Main Profile Card - TRUE APPLE LIQUID GLASS */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -176,11 +238,11 @@ export default function ProfilePage() {
                             user.full_name?.charAt(0) || 'U'
                           )}
                         </div>
-                        <button className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition-colors shadow-lg">
+                        {/* <button className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition-colors shadow-lg">
                           <Camera className="w-3 h-3" />
-                        </button>
+                        </button> */}
                       </div>
-                      
+
                       <div>
                         {isEditing ? (
                           <input
@@ -200,7 +262,7 @@ export default function ProfilePage() {
                         </p>
                       </div>
                     </div>
-                    
+
                     <div className="flex gap-2">
                       {isEditing ? (
                         <>
@@ -240,10 +302,37 @@ export default function ProfilePage() {
                           <div className="p-2 bg-white/10 rounded-lg backdrop-blur-sm">
                             <Building className="w-4 h-4" />
                           </div>
-                          {user.organization_name}
+                          {orgLoading ? (
+                            <span className="text-gray-300">Loading...</span>
+                          ) : (
+                            <span>{organization?.name || editForm.organization_name || user.organization_name}</span>
+                          )}
                         </div>
+                        {orgError && (
+                          <p className="mt-2 text-sm text-red-300">{orgError}</p>
+                        )}
+                        {user.organization_role === 'admin' && (
+                          <div className="mt-3 flex gap-2">
+                            <input
+                              type="text"
+                              name="organization_name"
+                              value={editForm.organization_name || ''}
+                              onChange={handleInputChange}
+                              placeholder="Organization name"
+                              className="flex-1 bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white/15 backdrop-blur-sm"
+                            />
+                            <button
+                              onClick={updateOrganizationName}
+                              disabled={orgLoading || !editForm.organization_name?.trim()}
+                              className="px-4 py-2 bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 rounded-xl text-blue-300 hover:bg-blue-500/30 transition-all duration-300 flex items-center gap-2"
+                            >
+                              <Save className="w-4 h-4" />
+                              {orgLoading ? 'Saving...' : 'Save'}
+                            </button>
+                          </div>
+                        )}
                       </div>
-                      
+
                       <div>
                         <label className="text-sm text-gray-300 mb-2 block font-medium opacity-80">Role</label>
                         <div className="flex items-center gap-3 text-white">
@@ -281,7 +370,7 @@ export default function ProfilePage() {
                           {formatDate(user.created_at)}
                         </div>
                       </div>
-                      
+
                       <div>
                         <label className="text-sm text-gray-300 mb-2 block font-medium opacity-80">Last Login</label>
                         <div className="flex items-center gap-3 text-white">
@@ -316,11 +405,11 @@ export default function ProfilePage() {
                   {/* Account Actions */}
                   <div className="border-t border-white/10 pt-6">
                     <div className="flex flex-wrap gap-3">
-                      <button className="px-4 py-2 bg-yellow-500/20 backdrop-blur-sm border border-yellow-400/30 rounded-xl text-yellow-300 hover:bg-yellow-500/30 transition-all duration-300 flex items-center gap-2">
-                        <Settings className="w-4 h-4" />
+                      {/* <button className="px-4 py-2 bg-yellow-500/20 backdrop-blur-sm border border-yellow-400/30 rounded-xl text-yellow-300 hover:bg-yellow-500/30 transition-all duration-300 flex items-center gap-2"> */}
+                        {/* <Settings className="w-4 h-4" />
                         Settings
-                      </button>
-                      
+                      </button> */}
+
                       <button
                         onClick={handleLogout}
                         className="px-4 py-2 bg-red-500/20 backdrop-blur-sm border border-red-400/30 rounded-xl text-red-300 hover:bg-red-500/30 transition-all duration-300 flex items-center gap-2"
@@ -336,13 +425,13 @@ export default function ProfilePage() {
           </motion.div>
 
           {/* Side Cards */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             className="space-y-6"
           >
-            
+
             {/* Security Settings Card */}
             <div className="relative group w-full">
               <div className="relative p-6 rounded-[30px] w-full
@@ -364,15 +453,14 @@ export default function ProfilePage() {
                     </div>
                     Security
                   </h3>
-                  
+
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-300 font-medium opacity-90">Two-Factor Authentication</span>
-                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium backdrop-blur-sm ${
-                        user.two_factor_enabled 
-                          ? 'bg-green-500/20 text-green-300 border border-green-400/30' 
-                          : 'bg-gray-500/20 text-gray-300 border border-gray-400/30'
-                      }`}>
+                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium backdrop-blur-sm ${user.two_factor_enabled
+                        ? 'bg-green-500/20 text-green-300 border border-green-400/30'
+                        : 'bg-gray-500/20 text-gray-300 border border-gray-400/30'
+                        }`}>
                         {user.two_factor_enabled ? (
                           <>
                             <Check className="w-3 h-3" />
@@ -383,7 +471,7 @@ export default function ProfilePage() {
                         )}
                       </div>
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-300 font-medium opacity-90">Login Notifications</span>
                       <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-500/20 text-blue-300 border border-blue-400/30 backdrop-blur-sm">
@@ -397,7 +485,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Activity Card */}
-            <div className="relative group w-full">
+            {/* <div className="relative group w-full">
               <div className="relative p-6 rounded-[30px] w-full
                 backdrop-blur-[25px] saturate-[180%]
                 bg-gradient-to-br from-white/15 via-white/10 to-white/5
@@ -428,7 +516,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
           </motion.div>
         </div>
       </div>
